@@ -1,0 +1,11 @@
+const s=require('./mess.service');
+async function saveMenu(req,res){res.status(201).json({success:true,data:await s.saveMenu(req.body)})}
+async function listMenu(req,res){res.json({success:true,data:await s.listMenu(req.query.date,req.query)})}
+async function listEnrolments(req,res){res.json({success:true,data:await s.listEnrolments(req.user.id,req.user.role==='MESS_MANAGER',req.query)})}
+async function enrol(req,res){res.status(201).json({success:true,data:await s.enrol(req.user.id,req.body,req.user.role==='MESS_MANAGER')})}
+async function end(req,res){res.json({success:true,data:await s.endEnrolment(+req.params.id,req.user.id,req.user.role==='MESS_MANAGER')})}
+async function attendance(req,res){res.json({success:true,data:await s.markAttendance(req.body)})}
+async function bill(req,res){res.status(201).json({success:true,data:await s.generateBill(req.body,req.user.id)})}
+async function bills(req,res){res.json({success:true,data:await s.listBills(req.query,req.user)})}
+async function feedback(req,res){res.status(201).json({success:true,data:await s.submitFeedback(req.user.id,req.body)})}
+module.exports={saveMenu,listMenu,listEnrolments,enrol,end,attendance,bill,bills,feedback};
