@@ -9,7 +9,7 @@ async function requestRoomChange(user,{requestedRoomId,reason}){const sid=await 
 /** Decides a pending change and moves room occupancy in the same transaction. */
 async function decideRoomChange(id,status,user){return withTransaction(async c=>{const q=await repo.findChangeForUpdate(c,id);if(!q)throw new AppError('Room change request not found',404);if(q.status!=='PENDING')throw new AppError('Request was already decided',409);if(status==='REJECTED')return repo.decideChange(c,id,status,user);const s=await repo.findStudentForUpdate(c,q.student_id),a=await repo.findActive(c,q.student_id);if(!a||a.room_id!==q.current_room_id)throw new AppError('Current room assignment changed',409);const r=await repo.findRoomForUpdate(c,q.requested_room_id);if(!r)throw new AppError('Requested room not found',404);if(r.status!=='AVAILABLE'||r.current_occupancy>=r.capacity)throw new AppError('Requested room is full or unavailable',409);if(r.hostel_gender!==s.gender)throw new AppError('Room not allowed for this student',409);await repo.vacate(c,a.id);await repo.decrement(c,a.room_id);const next=await repo.create(c,q.student_id,r.id);await repo.increment(c,r.id);const request=await repo.decideChange(c,id,status,user);await repo.audit(c,user,'ROOM_CHANGED','room_allotments',next.id);return {request,allotment:next}})}
 /** Returns the student's active room. */
-async function getMyRoom(user){const r=await repo.findMyRoom(user);if(!r)throw new AppError('No active room assignment',404);return r}
+async function getMyRoom(user){return repo.findMyRoom(user)}
 /** Lists room change requests for warden review. */
 async function listRoomChanges(query){return repo.listChanges(query)}
 module.exports={allotRoom,vacateRoom,requestRoomChange,decideRoomChange,getMyRoom,listRoomChanges};

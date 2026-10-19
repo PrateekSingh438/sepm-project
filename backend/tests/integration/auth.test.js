@@ -32,4 +32,9 @@ describe('authentication and access',()=>{
   const response=await request(app).get('/api/rooms').set('Authorization','Bearer '+token);
   expect(response.status).toBe(403);
  });
+ test('returns an empty result when the student has no room assignment',async()=>{
+  const response=await request(app).get('/api/allotments/me').set('Authorization','Bearer '+token);
+  expect(response.status).toBe(200);
+  expect(response.body.data).toBeNull();
+ });
 });
