@@ -1,0 +1,73 @@
+const { calculateMessBill } = require('../../src/modules/mess/mess.service');
+const { validateLeaveDates, hasLeaveOverlap } = require('../../src/modules/leaves/leaves.service');
+const { validatePaymentAmount } = require('../../src/modules/fees/fees.service');
+
+describe('calculateMessBill', () => {
+  test('charges all days in a full month', () => {
+    expect(
+      calculateMessBill({ month: 1, year: 2026, startDate: '2026-01-01', ratePerDay: 100 })
+    ).toMatchObject({ enrolledDays: 31, leaveDays: 0, billableDays: 31, totalAmount: 3100 });
+  });
+  test('subtracts approved leave from billable days and adds extras', () => {
+    const bill = calculateMessBill({
+      month: 2,
+      year: 2024,
+      startDate: '2024-02-01',
+      ratePerDay: 80,
+      extras: 5,
+      leavePeriods: [
+        { from_date: '2024-02-10', to_date: '2024-02-12' },
+        { from_date: '2024-02-28', to_date: '2024-03-02' },
+      ],
+    });
+    expect(bill).toMatchObject({
+      enrolledDays: 29,
+      leaveDays: 5,
+      billableDays: 24,
+      rebate: 400,
+      totalAmount: 1925,
+    });
+  });
+  test('clips billing to a mid-month enrolment', () => {
+    expect(
+      calculateMessBill({
+        month: 9,
+        year: 2026,
+        startDate: '2026-09-15',
+        endDate: '2026-09-20',
+        ratePerDay: 20,
+      })
+    ).toMatchObject({ enrolledDays: 6, billableDays: 6, totalAmount: 120 });
+  });
+  test('returns zero days without an enrolment', () => {
+    expect(
+      calculateMessBill({ month: 9, year: 2026, startDate: null, ratePerDay: 20 })
+    ).toMatchObject({ enrolledDays: 0, leaveDays: 0, billableDays: 0, totalAmount: 0 });
+  });
+});
+describe('leave rules', () => {
+  test('rejects a past start date and a reversed range', () => {
+    expect(() => validateLeaveDates('2026-10-17', '2026-10-18', '2026-10-18')).toThrow('past');
+    expect(() => validateLeaveDates('2026-10-20', '2026-10-19', '2026-10-18')).toThrow('after');
+  });
+  test('detects inclusive overlap with pending or approved periods', () => {
+    expect(
+      hasLeaveOverlap('2026-10-12', '2026-10-14', [
+        { from_date: '2026-10-14', to_date: '2026-10-16' },
+      ])
+    ).toBe(true);
+    expect(
+      hasLeaveOverlap('2026-10-12', '2026-10-13', [
+        { from_date: '2026-10-14', to_date: '2026-10-16' },
+      ])
+    ).toBe(false);
+  });
+});
+describe('payment rules', () => {
+  test('accepts a partial payment within the balance', () =>
+    expect(validatePaymentAmount(20, 30, 100)).toBeUndefined());
+  test('rejects zero and overpayment', () => {
+    expect(() => validatePaymentAmount(0, 0, 100)).toThrow('greater than zero');
+    expect(() => validatePaymentAmount(71, 30, 100)).toThrow('exceeds');
+  });
+});

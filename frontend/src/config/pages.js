@@ -1,30 +1,627 @@
-const f=(title,endpoint,fields=[],extra={})=>({title,endpoint,fields,...extra});
-export const rolePages={
-STUDENT:[
-f('My room','/allotments/me',[],{single:true}),f('Room change','/room-changes',[{name:'requestedRoomId',label:'Requested room ID',type:'number'},{name:'reason',label:'Reason',type:'textarea'}],{method:'post',submitLabel:'Request room change',noList:true}),f('Mess menu','/mess/menu'),
-f('Mess enrolment','/mess/enrolments',[{name:'planId',label:'Plan ID',type:'number'},{name:'startDate',label:'Start date',type:'date'}],{action:{label:'End an enrolment',endpoint:'/mess/enrolments/:id/end',method:'patch',fields:[{name:'id',label:'Enrolment ID',type:'number'}]}}),
-f('Mess bills','/mess/bills'),f('Mess feedback','/mess/feedback',[{name:'mealType',label:'Meal',options:['BREAKFAST','LUNCH','DINNER']},{name:'rating',label:'Rating (1-5)',type:'number'},{name:'comments',label:'Comments',type:'textarea',required:false}],{method:'post',submitLabel:'Submit feedback',noList:true}),
-f('Leave','/leaves/me',[{name:'fromDate',label:'From',type:'date'},{name:'toDate',label:'To',type:'date'},{name:'reason',label:'Reason',type:'textarea'}],{method:'post',postEndpoint:'/leaves',submitLabel:'Request leave'}),
-f('Complaints','/complaints',[{name:'category',label:'Category'},{name:'description',label:'Description',type:'textarea'}],{method:'post',submitLabel:'Create complaint'}),f('Fees','/fees'),f('Notices','/notices')],
-WARDEN:[
-f('Rooms and vacancy','/rooms'),f('Allot a room','/allotments',[{name:'studentId',label:'Student ID',type:'number'},{name:'roomId',label:'Room ID',type:'number'}],{method:'post',submitLabel:'Allot room',noList:true}),
-f('Room change requests','/room-changes',[],{action:{label:'Decide request',endpoint:'/room-changes/:id/decision',method:'patch',fields:[{name:'id',label:'Request ID',type:'number'},{name:'decision',label:'Decision',options:['APPROVED','REJECTED']}]}}),
-f('Leave approvals','/leaves',[],{action:{label:'Decide leave',endpoint:'/leaves/:id/decision',method:'patch',fields:[{name:'id',label:'Request ID',type:'number'},{name:'decision',label:'Decision',options:['APPROVED','REJECTED']}]}}),
-f('Complaints','/complaints',[],{action:{label:'Assign complaint',endpoint:'/complaints/:id/assign',method:'patch',fields:[{name:'id',label:'Complaint ID',type:'number'},{name:'assignedTo',label:'Maintenance user ID',type:'number'}]}}),
-f('Notices','/notices',[{name:'title',label:'Title'},{name:'content',label:'Content',type:'textarea'}],{method:'post',submitLabel:'Publish notice'})],
-MESS_MANAGER:[
-f('Menu','/mess/menu',[{name:'menuDate',label:'Date',type:'date'},{name:'mealType',label:'Meal',options:['BREAKFAST','LUNCH','DINNER']},{name:'items',label:'Menu items',type:'textarea'}],{method:'post',submitLabel:'Save menu'}),
-f('Attendance','/mess/menu',[{name:'studentId',label:'Student ID',type:'number'},{name:'menuId',label:'Menu ID',type:'number'},{name:'status',label:'Status',options:['PRESENT','ABSENT']}],{method:'post',postEndpoint:'/mess/attendance',submitLabel:'Mark attendance'}),
-f('Generate bills','/mess/bills',[{name:'studentId',label:'Student ID',type:'number'},{name:'month',label:'Month',type:'number'},{name:'year',label:'Year',type:'number'},{name:'extras',label:'Extras',type:'number',required:false}],{method:'post',postEndpoint:'/mess/bills/generate',submitLabel:'Generate bill'})],
-ADMIN:[
-f('Users','/users',[{name:'name',label:'Name'},{name:'email',label:'Email',type:'email'},{name:'password',label:'Temporary password',type:'password'},{name:'role',label:'Role',options:['ADMIN','WARDEN','MESS_MANAGER','STUDENT','SECURITY','MAINTENANCE']},{name:'phone',label:'Phone'}],{method:'post',noList:true}),
-f('Students','/students',[{name:'name',label:'Name'},{name:'email',label:'Email',type:'email'},{name:'password',label:'Temporary password',type:'password'},{name:'phone',label:'Phone'},{name:'reg_no',label:'Registration number'},{name:'department',label:'Department'},{name:'year',label:'Year',type:'number'},{name:'gender',label:'Gender',options:['MALE','FEMALE','OTHER']},{name:'guardian_name',label:'Guardian',required:false},{name:'guardian_phone',label:'Guardian phone',required:false},{name:'address',label:'Address',type:'textarea',required:false}],{method:'post'}),
-f('Hostels','/hostels',[{name:'name',label:'Name'},{name:'gender_type',label:'Gender type',options:['MALE','FEMALE']},{name:'total_floors',label:'Floors',type:'number'},{name:'warden_id',label:'Warden user ID',type:'number',required:false}],{method:'post'}),
-f('Rooms','/rooms',[{name:'hostel_id',label:'Hostel ID',type:'number'},{name:'room_number',label:'Room number'},{name:'floor',label:'Floor',type:'number'},{name:'capacity',label:'Capacity',type:'number'}],{method:'post'}),
-f('Fees','/fees',[{name:'studentId',label:'Student ID',type:'number'},{name:'feeType',label:'Fee type',options:['HOSTEL','MESS','FINE']},{name:'amount',label:'Amount',type:'number'},{name:'dueDate',label:'Due date',type:'date'},{name:'description',label:'Description',required:false}],{method:'post',action:{label:'Record payment',endpoint:'/fees/:id/payments',method:'post',fields:[{name:'id',label:'Fee ID',type:'number'},{name:'amount',label:'Amount',type:'number'},{name:'method',label:'Method'}]}}),
-f('Occupancy report','/reports/occupancy'),f('Mess count','/reports/mess-count'),f('Defaulters','/reports/defaulters'),f('Leave report','/reports/leaves')],
-SECURITY:[f('Visitor log','/visitors',[{name:'studentId',label:'Student ID',type:'number'},{name:'visitorName',label:'Visitor name'},{name:'relation',label:'Relation',required:false}],{method:'post',action:{label:'Log visitor exit',endpoint:'/visitors/:id/exit',method:'patch',fields:[{name:'id',label:'Visitor record ID',type:'number'}]}}),f("Today's approved outpasses",'/leaves/outpasses/today')],
-MAINTENANCE:[f('Assigned complaints','/complaints',[],{action:{label:'Mark resolved',endpoint:'/complaints/:id/status',method:'patch',staticBody:{status:'RESOLVED'},fields:[{name:'id',label:'Complaint ID',type:'number'}]}})]
+const field = (name, label, type = 'text', extra = {}) => ({ name, label, type, ...extra });
+const select = (name, label, source, extra = {}) =>
+  field(name, label, 'number', { source, ...extra });
+const choice = (name, label, options, extra = {}) =>
+  field(name, label, 'select', { options, ...extra });
+const text = (name, label, extra = {}) => field(name, label, 'textarea', extra);
+const student = () => select('studentId', 'Student', 'students');
+const id = (label = 'Record') => select('id', label, 'records');
+const reason = () => text('reason', 'Reason');
+const date = (name, label) => field(name, label, 'date');
+const decision = choice('decision', 'Decision', ['APPROVED', 'REJECTED']);
+const page = (title, endpoint, columns, extra = {}) => ({
+  title,
+  endpoint,
+  columns,
+  fields: [],
+  ...extra,
+});
+const action = (label, endpoint, fields, extra = {}) => ({
+  label,
+  endpoint,
+  fields,
+  method: 'patch',
+  ...extra,
+});
+const roomFields = [
+  field('floor', 'Floor', 'number', { min: 0 }),
+  field('capacity', 'Beds', 'number', { min: 1 }),
+  choice('status', 'Room status', ['AVAILABLE', 'MAINTENANCE', 'CLOSED']),
+  select('allowed_year', 'Reserved academic year', 'years', { required: false }),
+];
+const studentFields = [
+  field('department', 'Department'),
+  field('year', 'Academic year', 'number', { min: 1, max: 10 }),
+  field('guardian_name', 'Guardian name', 'text', { required: false }),
+  field('guardian_phone', 'Guardian phone', 'tel', { required: false }),
+  text('address', 'Address', { required: false }),
+];
+
+const roomFilters = [
+  select('hostelId', 'Hostel block', 'hostels', { required: false }),
+  field('floor', 'Floor', 'number', { min: 0, required: false }),
+  field('capacity', 'Beds per room', 'number', { min: 1, required: false }),
+  choice(
+    'vacant',
+    'Availability',
+    [
+      { value: 'true', label: 'Vacant rooms only' },
+      { value: 'false', label: 'All rooms' },
+    ],
+    { required: false }
+  ),
+];
+const rangeFilters = [
+  { ...date('from', 'From date'), required: false },
+  { ...date('to', 'To date'), required: false },
+];
+const noticePage = () =>
+  page('Notices', '/notices', ['title', 'content', 'posted_by_name', 'created_at'], {
+    description: 'Updates from the hostel office and mess team.',
+    kind: 'notices',
+  });
+const complaints = () =>
+  page(
+    'Complaints',
+    '/complaints',
+    ['id', 'student_name', 'category', 'description', 'status', 'assigned_name', 'created_at'],
+    {
+      description: 'Track maintenance from the first report to resolution.',
+      actions: [
+        action(
+          'Assign staff',
+          '/complaints/:id/assign',
+          [id('Complaint'), select('assignedTo', 'Maintenance colleague', 'maintenance')],
+          { eligible: (r) => r.status === 'OPEN' }
+        ),
+      ],
+    }
+  );
+const roomList = (title = 'Rooms') =>
+  page(
+    title,
+    '/rooms',
+    [
+      'id',
+      'hostel_name',
+      'room_number',
+      'floor',
+      'capacity',
+      'current_occupancy',
+      'allowed_year',
+      'status',
+    ],
+    {
+      description: 'Find free beds by block, floor and room size.',
+      filters: roomFilters,
+      kind: 'rooms',
+      actions: [action('Edit room', '/rooms/:id', [id('Room'), ...roomFields])],
+    }
+  );
+const allotments = () =>
+  page(
+    'Allotments',
+    '/allotments',
+    ['id', 'student_name', 'reg_no', 'hostel_name', 'room_number', 'from_date'],
+    {
+      description: 'Assign a bed or vacate an existing allocation.',
+      fields: [student(), select('roomId', 'Available room', 'vacantRooms')],
+      submitLabel: 'Allot room',
+      actions: [
+        action('Vacate room', '/allotments/:id/vacate', [id('Allotment')], {
+          confirm: 'This will release the student’s bed.',
+        }),
+      ],
+    }
+  );
+const changes = () =>
+  page(
+    'Room changes',
+    '/room-changes',
+    ['id', 'student_name', 'current_room', 'requested_room', 'reason', 'status'],
+    {
+      description: 'Review student requests before moving their allocation.',
+      actions: [
+        action('Review request', '/room-changes/:id/decision', [id('Request'), decision], {
+          eligible: (r) => r.status === 'PENDING',
+        }),
+      ],
+    }
+  );
+const leaves = () =>
+  page(
+    'Leave approvals',
+    '/leaves',
+    ['id', 'student_name', 'from_date', 'to_date', 'reason', 'status'],
+    {
+      description: 'Approved leave also feeds the monthly mess rebate.',
+      filters: [
+        choice('status', 'Status', ['PENDING', 'APPROVED', 'REJECTED'], { required: false }),
+      ],
+      actions: [
+        action('Review leave', '/leaves/:id/decision', [id('Leave request'), decision], {
+          eligible: (r) => r.status === 'PENDING',
+        }),
+      ],
+    }
+  );
+const fees = () =>
+  page(
+    'Fees',
+    '/fees',
+    [
+      'id',
+      'student_id',
+      'fee_type',
+      'description',
+      'amount',
+      'paid_amount',
+      'balance',
+      'due_date',
+      'status',
+    ],
+    {
+      description: 'Record hostel fees, mess charges, fines and payments.',
+      fields: [
+        student(),
+        choice('feeType', 'Fee category', ['HOSTEL', 'MESS', 'FINE']),
+        field('amount', 'Amount (INR)', 'number', { min: 0.01, step: '0.01' }),
+        date('dueDate', 'Due date'),
+        field('description', 'Description', 'text', { required: false }),
+      ],
+      submitLabel: 'Create fee',
+      actions: [
+        action(
+          'Record payment',
+          '/fees/:id/payments',
+          [
+            id('Fee'),
+            field('amount', 'Payment amount (INR)', 'number', { min: 0.01, step: '0.01' }),
+            choice('method', 'Payment method', ['CASH', 'UPI', 'BANK_TRANSFER', 'CARD']),
+          ],
+          { method: 'post', eligible: (r) => r.status === 'PENDING' }
+        ),
+      ],
+    }
+  );
+const reports = [
+  page(
+    'Occupancy report',
+    '/reports/occupancy',
+    ['name', 'total_capacity', 'current_occupancy', 'vacant_beds'],
+    {
+      description: 'Capacity and occupied beds across hostel blocks.',
+      kind: 'occupancy',
+      export: true,
+    }
+  ),
+  page('Mess count', '/reports/mess-count', ['menu_date', 'meal_type', 'present_count'], {
+    description: 'Recorded meal attendance over a selected date range.',
+    filters: rangeFilters,
+    export: true,
+  }),
+  page('Defaulters', '/reports/defaulters', ['student_id', 'reg_no', 'name', 'amount_owed'], {
+    description: 'Outstanding balances after partial and full payments.',
+    export: true,
+  }),
+  page('Leave report', '/reports/leaves', ['status', 'count'], {
+    description: 'Leave decisions by request start date.',
+    filters: rangeFilters,
+    export: true,
+  }),
+];
+const hostelPage = () =>
+  page('Hostels', '/hostels', ['id', 'name', 'gender_type', 'total_floors', 'warden_name'], {
+    description: 'Manage hostel blocks and their wardens.',
+    fields: [
+      field('name', 'Block name'),
+      choice('gender_type', 'Hostel type', ['MALE', 'FEMALE']),
+      field('total_floors', 'Floors', 'number', { min: 1 }),
+      select('warden_id', 'Warden', 'wardens', { required: false }),
+    ],
+    submitLabel: 'Add hostel',
+    actions: [
+      action('Edit hostel', '/hostels/:id', [
+        id('Hostel'),
+        field('name', 'Block name'),
+        field('total_floors', 'Floors', 'number', { min: 1 }),
+        select('warden_id', 'Warden', 'wardens', { required: false }),
+      ]),
+    ],
+  });
+const editableRooms = () => ({
+  ...roomList(),
+  fields: [
+    select('hostel_id', 'Hostel block', 'hostels'),
+    field('room_number', 'Room number'),
+    field('floor', 'Floor', 'number', { min: 0 }),
+    field('capacity', 'Beds', 'number', { min: 1 }),
+    select('allowed_year', 'Reserved academic year', 'years', { required: false }),
+  ],
+  submitLabel: 'Add room',
+});
+const publishNotices = () => ({
+  ...noticePage(),
+  fields: [field('title', 'Title'), text('content', 'Notice')],
+  submitLabel: 'Publish notice',
+});
+const dashboard = () =>
+  page('Overview', '/reports/summary', [], {
+    kind: 'dashboard',
+    description: 'A clear view of your hostel day.',
+  });
+export const rolePages = {
+  ADMIN: [
+    dashboard(),
+    page('Users', '/users', ['id', 'name', 'email', 'role', 'is_active'], {
+      description: 'Manage staff accounts and access. Register students in Students.',
+      fields: [
+        field('name', 'Full name'),
+        field('email', 'Email', 'email'),
+        field('password', 'Temporary password', 'password', { minLength: 8 }),
+        choice('role', 'Role', ['ADMIN', 'WARDEN', 'MESS_MANAGER', 'SECURITY', 'MAINTENANCE']),
+        field('phone', 'Phone', 'tel', { required: false }),
+      ],
+      submitLabel: 'Add staff account',
+      actions: [
+        action('Edit access', '/users/:id', [
+          id('Account'),
+          field('name', 'Full name'),
+          field('phone', 'Phone', 'tel', { required: false }),
+          choice('role', 'Role', [
+            'ADMIN',
+            'WARDEN',
+            'MESS_MANAGER',
+            'STUDENT',
+            'SECURITY',
+            'MAINTENANCE',
+          ]),
+          choice(
+            'is_active',
+            'Account access',
+            [
+              { value: 'true', label: 'Active' },
+              { value: 'false', label: 'Inactive' },
+            ],
+            { boolean: true }
+          ),
+        ]),
+      ],
+    }),
+    page(
+      'Students',
+      '/students',
+      ['id', 'name', 'reg_no', 'department', 'year', 'gender', 'email'],
+      {
+        description: 'Register residents and maintain their academic and guardian details.',
+        fields: [
+          field('name', 'Full name'),
+          field('email', 'Email', 'email'),
+          field('password', 'Temporary password', 'password', { minLength: 8 }),
+          field('phone', 'Phone', 'tel', { required: false }),
+          field('reg_no', 'Registration number'),
+          choice('gender', 'Gender', ['MALE', 'FEMALE', 'OTHER']),
+          ...studentFields,
+        ],
+        submitLabel: 'Register student',
+        actions: [
+          action('Edit profile', '/students/:id', [
+            id('Student'),
+            field('name', 'Full name'),
+            field('phone', 'Phone', 'tel', { required: false }),
+            ...studentFields,
+          ]),
+        ],
+      }
+    ),
+    hostelPage(),
+    editableRooms(),
+    allotments(),
+    changes(),
+    leaves(),
+    fees(),
+    complaints(),
+    publishNotices(),
+    ...reports,
+    page(
+      'Audit log',
+      '/reports/audit',
+      ['created_at', 'performed_by', 'action', 'entity', 'entity_id'],
+      { description: 'Recorded allotment, approval, billing and payment events.' }
+    ),
+  ],
+  WARDEN: [
+    dashboard(),
+    hostelPage(),
+    editableRooms(),
+    allotments(),
+    changes(),
+    leaves(),
+    complaints(),
+    publishNotices(),
+    ...reports,
+  ],
+  STUDENT: [
+    dashboard(),
+    page(
+      'My profile',
+      '/students/me',
+      [
+        'name',
+        'reg_no',
+        'department',
+        'year',
+        'gender',
+        'email',
+        'phone',
+        'guardian_name',
+        'guardian_phone',
+        'address',
+      ],
+      {
+        kind: 'profile',
+        single: true,
+        description:
+          'Your registered academic and contact details. Contact the office to correct them.',
+      }
+    ),
+    page(
+      'My room',
+      '/allotments/me',
+      ['hostel_name', 'room_number', 'floor', 'from_date', 'status'],
+      { single: true, kind: 'profile', description: 'Your current hostel allocation.' }
+    ),
+    page(
+      'Room change',
+      '/room-changes',
+      ['id', 'current_room', 'requested_room', 'reason', 'status'],
+      {
+        fields: [select('requestedRoomId', 'Preferred available room', 'vacantRooms'), reason()],
+        submitLabel: 'Request room change',
+        description: 'Choose a preferred room and track the warden’s decision.',
+      }
+    ),
+    page('Mess menu', '/mess/menu', ['menu_date', 'meal_type', 'items'], {
+      kind: 'menu',
+      filters: [{ ...date('date', 'Menu date'), required: false }],
+      description: 'See what the mess team has planned.',
+    }),
+    page(
+      'Mess enrolment',
+      '/mess/enrolments',
+      ['id', 'plan_name', 'rate_per_day', 'start_date', 'end_date', 'status'],
+      {
+        fields: [select('planId', 'Meal plan', 'plans'), date('startDate', 'Start date')],
+        submitLabel: 'Enrol in mess',
+        description: 'Choose a meal plan or end an active enrolment.',
+        actions: [
+          action('End enrolment', '/mess/enrolments/:id/end', [id('Enrolment')], {
+            eligible: (r) => r.status === 'ACTIVE',
+          }),
+        ],
+      }
+    ),
+    page(
+      'Mess bills',
+      '/mess/bills',
+      [
+        'id',
+        'month',
+        'year',
+        'billable_days',
+        'rate_per_day',
+        'extras',
+        'rebate',
+        'total_amount',
+        'status',
+      ],
+      { description: 'Your monthly charges and approved-leave rebates.' }
+    ),
+    page('Mess feedback', '/mess/feedback', ['meal_type', 'rating', 'comments', 'feedback_date'], {
+      fields: [
+        choice('mealType', 'Meal', ['BREAKFAST', 'LUNCH', 'DINNER']),
+        choice(
+          'rating',
+          'Rating',
+          [
+            { value: 1, label: '1 · Poor' },
+            { value: 2, label: '2 · Fair' },
+            { value: 3, label: '3 · Good' },
+            { value: 4, label: '4 · Very good' },
+            { value: 5, label: '5 · Excellent' },
+          ],
+          { numeric: true }
+        ),
+        text('comments', 'Comments', { required: false }),
+      ],
+      submitLabel: 'Send feedback',
+      description: 'One rating per meal each day. Tell the team what could improve.',
+    }),
+    page('Leave', '/leaves/me', ['id', 'from_date', 'to_date', 'reason', 'status'], {
+      fields: [date('fromDate', 'From date'), date('toDate', 'To date'), reason()],
+      postEndpoint: '/leaves',
+      submitLabel: 'Request leave',
+      description: 'Request an outpass and follow its approval status.',
+    }),
+    page(
+      'Complaints',
+      '/complaints',
+      ['id', 'category', 'description', 'status', 'assigned_name', 'created_at'],
+      {
+        fields: [
+          choice('category', 'Category', [
+            'Plumbing',
+            'Electrical',
+            'Furniture',
+            'Cleaning',
+            'Other',
+          ]),
+          text('description', 'What needs attention?'),
+        ],
+        submitLabel: 'Report an issue',
+        description: 'Describe the issue so the maintenance team can help.',
+      }
+    ),
+    page(
+      'Fees',
+      '/fees',
+      ['id', 'fee_type', 'description', 'amount', 'paid_amount', 'balance', 'due_date', 'status'],
+      { description: 'Your fees, recorded payments and outstanding balance.' }
+    ),
+    noticePage(),
+  ],
+  MESS_MANAGER: [
+    dashboard(),
+    page('Menu', '/mess/menu', ['id', 'menu_date', 'meal_type', 'items'], {
+      kind: 'menu',
+      fields: [
+        date('menuDate', 'Date'),
+        choice('mealType', 'Meal', ['BREAKFAST', 'LUNCH', 'DINNER']),
+        text('items', 'Menu items'),
+      ],
+      submitLabel: 'Save menu',
+      description: 'Saving the same date and meal updates the existing menu.',
+      filters: [{ ...date('date', 'Menu date'), required: false }],
+    }),
+    page(
+      'Enrolments',
+      '/mess/enrolments',
+      ['id', 'student_name', 'reg_no', 'plan_name', 'start_date', 'end_date', 'status'],
+      {
+        fields: [
+          student(),
+          select('planId', 'Meal plan', 'plans'),
+          date('startDate', 'Start date'),
+        ],
+        submitLabel: 'Enrol student',
+        actions: [
+          action('End enrolment', '/mess/enrolments/:id/end', [id('Enrolment')], {
+            eligible: (r) => r.status === 'ACTIVE',
+          }),
+        ],
+        description: 'Maintain meal plan enrolments for residents.',
+      }
+    ),
+    page(
+      'Attendance',
+      '/mess/attendance',
+      ['id', 'student_name', 'menu_date', 'meal_type', 'status'],
+      {
+        fields: [
+          student(),
+          select('menuId', 'Date and meal', 'menu'),
+          choice('status', 'Attendance', ['PRESENT', 'ABSENT']),
+        ],
+        submitLabel: 'Save attendance',
+        description: 'Repeat marking updates the existing meal record.',
+      }
+    ),
+    page(
+      'Generate bills',
+      '/mess/bills',
+      [
+        'id',
+        'student_id',
+        'month',
+        'year',
+        'billable_days',
+        'rate_per_day',
+        'rebate',
+        'extras',
+        'total_amount',
+        'status',
+      ],
+      {
+        fields: [
+          student(),
+          field('month', 'Month (1–12)', 'number', { min: 1, max: 12 }),
+          field('year', 'Year', 'number', { min: 2000 }),
+          field('extras', 'Extras (INR)', 'number', { min: 0, step: '0.01', required: false }),
+        ],
+        postEndpoint: '/mess/bills/generate',
+        submitLabel: 'Generate bill',
+        description: 'Enrolled days less approved leave, plus extras. Each month is billed once.',
+      }
+    ),
+    page(
+      'Feedback',
+      '/mess/feedback',
+      ['student_id', 'meal_type', 'rating', 'comments', 'feedback_date'],
+      { description: 'Student suggestions and meal ratings.' }
+    ),
+    noticePage(),
+  ],
+  SECURITY: [
+    dashboard(),
+    page(
+      'Visitor log',
+      '/visitors',
+      ['id', 'visitor_name', 'student_id', 'relation', 'in_time', 'out_time'],
+      {
+        fields: [
+          student(),
+          field('visitorName', 'Visitor name'),
+          field('relation', 'Relation', 'text', { required: false }),
+        ],
+        submitLabel: 'Record entry',
+        description: 'Log visitor arrivals and departures.',
+        actions: [
+          action('Record exit', '/visitors/:id/exit', [id('Visitor')], {
+            eligible: (r) => !r.out_time,
+          }),
+        ],
+      }
+    ),
+    page(
+      'Today’s outpasses',
+      '/leaves/outpasses/today',
+      ['student_name', 'reg_no', 'from_date', 'to_date', 'reason'],
+      { description: 'Approved leave that is valid today.' }
+    ),
+    noticePage(),
+  ],
+  MAINTENANCE: [
+    dashboard(),
+    page(
+      'Assigned complaints',
+      '/complaints',
+      ['id', 'student_name', 'room_id', 'category', 'description', 'status'],
+      {
+        description: 'Your assigned repair requests and completed work.',
+        actions: [
+          action('Mark resolved', '/complaints/:id/status', [id('Complaint')], {
+            staticBody: { status: 'RESOLVED' },
+            eligible: (r) => r.status === 'IN_PROGRESS',
+          }),
+        ],
+      }
+    ),
+    noticePage(),
+  ],
 };
-export function slug(title){return title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
-export function getPage(role,id){return rolePages[role]?.find(page=>slug(page.title)===id)||rolePages[role]?.[0]}
+export function slug(title) {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+export function getPage(role, id) {
+  return rolePages[role]?.find((p) => slug(p.title) === id);
+}
+export const roleNames = {
+  ADMIN: 'Administration',
+  WARDEN: 'Warden office',
+  STUDENT: 'Student workspace',
+  MESS_MANAGER: 'Mess office',
+  SECURITY: 'Security desk',
+  MAINTENANCE: 'Maintenance',
+};
+export const lookupEndpoints = {
+  students: '/students/directory',
+  hostels: '/hostels',
+  vacantRooms: '/rooms?vacant=true',
+  plans: '/mess/plans',
+  menu: '/mess/menu',
+  maintenance: '/users/staff',
+  wardens: '/users/staff',
+};

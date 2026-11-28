@@ -1,0 +1,14 @@
+
+> hostel-management-backend@1.0.0 test
+> jest --runInBand
+
+PASS tests/integration/finalSystem.test.js
+PASS tests/integration/workflows.test.js
+PASS tests/integration/auth.test.js
+PASS tests/unit/businessRules.test.js
+
+Test Suites: 4 passed, 4 total
+Tests:       57 passed, 57 total
+Snapshots:   0 total
+Time:        5.97 s, estimated 8 s
+Ran all test suites.

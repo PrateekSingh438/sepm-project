@@ -1,13 +1,424 @@
-import{useEffect,useState}from'react';import{useParams}from'react-router-dom';import client from'../api/client';import{useAuth}from'../context/AuthContext';import{getPage}from'../config/pages';import Navbar from'../components/Navbar';import DataTable from'../components/DataTable';import FormField from'../components/FormField';import Button from'../components/Button';import Alert from'../components/Alert';
-export default function WorkspacePage(){const{pageId}=useParams(),{user}=useAuth(),page=getPage(user.role,pageId),[rows,setRows]=useState([]),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[values,setValues]=useState({});
-async function load(){if(page?.noList)return;setBusy(true);setError('');try{const{data}=await client.get(page.endpoint);const p=data.data;setRows(Array.isArray(p)?p:p?.items?p.items:p?[p]:[])}catch(err){setError(err.response?.data?.message||'Could not load data.')}finally{setBusy(false)}}
-useEffect(()=>{setValues({});setNotice('');load()},[pageId]);
-function update(name,value){setValues(old=>({...old,[name]:value}))}
-function formBody(fields){const body={};for(const f of fields){const v=values[f.name];if(v===''||v===undefined){if(f.required===false)continue;body[f.name]=f.type==='number'?0:''}else body[f.name]=f.type==='number'?Number(v):v}return body}
-async function submit(e){e.preventDefault();setSaving(true);setError('');setNotice('');try{await client.post(page.postEndpoint||page.endpoint,formBody(page.fields));setValues({});setNotice('Saved successfully.');await load()}catch(err){setError(err.response?.data?.message||'Could not save changes.')}finally{setSaving(false)}}
-async function submitAction(e){e.preventDefault();setSaving(true);setError('');setNotice('');try{const a=page.action,body={...a.staticBody,...formBody(a.fields)},endpoint=a.endpoint.replace(':id',values.id);delete body.id;await client[a.method](endpoint,body);setValues({});setNotice('Action completed.');await load()}catch(err){setError(err.response?.data?.message||'Could not complete the action.')}finally{setSaving(false)}}
-if(!page)return <div className="app-shell"><Navbar/><main className="workspace"><h1>Workspace</h1></main></div>;
-return <div className="app-shell"><Navbar/><main className="workspace"><header className="page-header"><div><p className="eyebrow">{user.role.replaceAll('_',' ')}</p><h1>{page.title}</h1><p className="muted">{page.title==='My room'?'Your current room assignment and hostel details.':'View and update your hostel records.'}</p></div><span className="live-pill"><i/> Live workspace</span></header><Alert>{error}</Alert><Alert kind="success">{notice}</Alert>
-{page.fields.length>0&&<section className="panel form-panel"><div className="panel-heading"><div><h2>{page.submitLabel||'Create record'}</h2><p>Enter the details below to save this record.</p></div></div><form className="form-grid" onSubmit={submit}>{page.fields.map(field=><FormField key={field.name} field={field} value={values[field.name]||''} onChange={e=>update(field.name,e.target.value)}/>)}<div className="form-actions"><Button disabled={saving}>{saving?'Saving...':page.submitLabel||'Save record'} <span></span></Button></div></form></section>}
-{page.action&&<section className="panel form-panel"><div className="panel-heading"><div><h2>{page.action.label}</h2><p>Enter the record ID and requested action.</p></div></div><form className="form-grid compact-grid" onSubmit={submitAction}>{page.action.fields.map(field=><FormField key={field.name} field={field} value={values[field.name]||''} onChange={e=>update(field.name,e.target.value)}/>)}<div className="form-actions"><Button variant="secondary" disabled={saving}>{saving?'Working...':'Apply action'}</Button></div></form></section>}
-{!page.noList&&<section className="panel"><div className="panel-heading"><div><h2>Records</h2><p>{rows.length} {rows.length===1?'record':'records'} shown</p></div><button className="refresh-button" onClick={load} disabled={busy}>Refresh</button></div>{busy?<div className="loading"><span/>Loading records</div>:<DataTable rows={rows}/>}</section>}</main></div>}
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import client from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { getPage, lookupEndpoints, roleNames } from '../config/pages';
+import Navbar from '../components/Navbar';
+import DataTable, { displayValue, labelFor } from '../components/DataTable';
+import FormField from '../components/FormField';
+import Button from '../components/Button';
+import Alert from '../components/Alert';
+import Dashboard, { NoticeBoard, OccupancyChart } from './Dashboard';
+const unwrap = (p) => (Array.isArray(p) ? p : p?.items ? p.items : p ? [p] : []);
+const recordName = (r) =>
+  [
+    r.id ? `#${r.id}` : '',
+    r.student_name || r.visitor_name || r.name || r.title || r.plan_name || r.category,
+    r.reg_no,
+    r.room_number ? `${r.hostel_name || ''} · ${r.room_number}` : '',
+    r.from_date,
+    r.fee_type,
+    r.status,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+function enrich(r) {
+  return r.amount !== undefined && r.paid_amount !== undefined
+    ? { ...r, balance: Number(r.amount) - Number(r.paid_amount) }
+    : r;
+}
+export default function WorkspacePage() {
+  const { pageId } = useParams(),
+    { user } = useAuth(),
+    page = getPage(user.role, pageId),
+    [rows, setRows] = useState([]),
+    [busy, setBusy] = useState(true),
+    [saving, setSaving] = useState(false),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState(''),
+    [values, setValues] = useState({}),
+    [lookups, setLookups] = useState({}),
+    [filters, setFilters] = useState({}),
+    [draftFilters, setDraftFilters] = useState({}),
+    [pageNumber, setPageNumber] = useState(1),
+    [total, setTotal] = useState(null),
+    [form, setForm] = useState(null),
+    formRef = useRef(null),
+    requestRef = useRef(0);
+  const endpoint = page?.endpoint;
+  const load = useCallback(async () => {
+    if (!endpoint) return;
+    const request = ++requestRef.current;
+    setBusy(true);
+    setError('');
+    try {
+      const { data } = await client.get(endpoint, {
+        params: { ...filters, page: pageNumber, limit: 20 },
+      });
+      if (request === requestRef.current) {
+        setRows(unwrap(data.data).map(enrich));
+        if (endpoint === '/notices') {
+          localStorage.setItem('notices_seen_' + user.id, new Date().toISOString());
+          window.dispatchEvent(new Event('hostel-notices-seen'));
+        }
+        setTotal(data.data?.total ?? null);
+      }
+    } catch (err) {
+      if (request === requestRef.current)
+        setError(
+          err.response?.data?.message ||
+            'Could not load records. Check your connection and try again.'
+        );
+    } finally {
+      if (request === requestRef.current) setBusy(false);
+    }
+  }, [endpoint, filters, pageNumber, user.id]);
+  useEffect(() => {
+    setFilters({});
+    setDraftFilters({});
+    setPageNumber(1);
+    setForm(null);
+    setValues({});
+    setRows([]);
+    setNotice('');
+    return () => {
+      requestRef.current++;
+    };
+  }, [pageId]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!page) return;
+    let active = true;
+    const sources = [
+      ...new Set(
+        [...page.fields, ...(page.filters || []), ...(page.actions || []).flatMap((a) => a.fields)]
+          .map((f) => f.source)
+          .filter((s) => s && s !== 'records' && s !== 'years')
+      ),
+    ];
+    setLookups({});
+    Promise.all(
+      sources.map(async (source) => {
+        const url = lookupEndpoints[source];
+        const all = [];
+        for (let p = 1; p <= 100; p++) {
+          const { data } = await client.get(url, { params: { limit: 100, page: p } });
+          const items = unwrap(data.data);
+          all.push(...items);
+          if (items.length < 100 || Array.isArray(data.data)) break;
+        }
+        let items = all;
+        if (source === 'maintenance') items = items.filter((r) => r.role === 'MAINTENANCE');
+        if (source === 'wardens') items = items.filter((r) => r.role === 'WARDEN');
+        return [source, items];
+      })
+    )
+      .then((entries) => {
+        if (active) setLookups(Object.fromEntries(entries));
+      })
+      .catch(() => {
+        if (active) setError('Some choices could not be loaded. Refresh before submitting a form.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [page, notice]);
+  function options(f) {
+    if (f.source === 'years')
+      return Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: 'Year ' + (i + 1) }));
+    if (f.source === 'records')
+      return rows
+        .filter((r) => !form?.eligible || form.eligible(r))
+        .map((r) => ({ value: r.id, label: recordName(r) }));
+    if (!f.source) return undefined;
+    return (lookups[f.source] || []).map((r) => ({
+      value: r.id,
+      label:
+        f.source === 'plans'
+          ? `${r.name} · INR ${r.rate_per_day}/day · ${r.meals_per_day} meals`
+          : f.source === 'vacantRooms'
+            ? `${r.hostel_name} · ${r.room_number} · ${r.gender_type.toLowerCase()} · ${r.capacity - r.current_occupancy} free${r.allowed_year ? ' · Year ' + r.allowed_year : ''}`
+            : f.source === 'menu'
+              ? `${r.menu_date} · ${r.meal_type.toLowerCase()} · ${r.items}`
+              : [r.name, r.reg_no].filter(Boolean).join(' · '),
+    }));
+  }
+  function openForm(action, row) {
+    setForm(
+      action || {
+        label: page.submitLabel || 'Add record',
+        fields: page.fields,
+        endpoint: page.postEndpoint || endpoint,
+        method: 'post',
+      }
+    );
+    const v = {};
+    if (row)
+      for (const f of action.fields)
+        v[f.name] =
+          f.name === 'id' ? row.id : f.boolean ? String(row[f.name]) : (row[f.name] ?? '');
+    setValues(v);
+    setError('');
+    setNotice('');
+    window.setTimeout(
+      () => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      50
+    );
+  }
+  async function submit(e) {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      const body = { ...form.staticBody };
+      for (const f of form.fields) {
+        const v = values[f.name];
+        if (v === '' || v === undefined) {
+          if (f.required === false) continue;
+        }
+        body[f.name] = f.boolean ? v === 'true' : f.type === 'number' || f.numeric ? Number(v) : v;
+      }
+      const url = form.endpoint.replace(':id', body.id);
+      delete body.id;
+      await client[form.method](url, body);
+      setNotice(form.method === 'post' ? 'Record saved.' : 'Changes saved.');
+      setForm(null);
+      setValues({});
+      await load();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not save. Check the details and try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function exportCsv() {
+    setSaving(true);
+    setError('');
+    try {
+      let all = [];
+      for (let p = 1; p <= 1000; p++) {
+        const { data } = await client.get(endpoint, {
+          params: { ...filters, page: p, limit: 100 },
+        });
+        const batch = unwrap(data.data);
+        all = all.concat(batch.map(enrich));
+        if (Array.isArray(data.data) || batch.length < 100) break;
+      }
+      const cols = page.columns,
+        quote = (x) =>
+          '"' +
+          String(x ?? '')
+            .replace(/^[=+@-]/, "'")
+            .replaceAll('"', '""') +
+          '"',
+        csv = [
+          cols.map(labelFor).map(quote).join(','),
+          ...all.map((r) => cols.map((k) => quote(r[k])).join(',')),
+        ].join('\r\n');
+      const url = URL.createObjectURL(
+        new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
+      );
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = pageId + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      setNotice(`${all.length} records exported.`);
+    } catch {
+      setError('Export failed. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }
+  const fields = form?.fields || [];
+  return (
+    <div className="app-shell">
+      <Navbar />
+      <main className="workspace">
+        <div className="topbar">
+          <span>{roleNames[user.role]}</span>
+          <time>
+            {new Date().toLocaleDateString('en-IN', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })}
+          </time>
+        </div>
+        {!page ? (
+          <section className="panel empty-state">
+            <h1>Page unavailable</h1>
+            <p>This page is not available in your workspace.</p>
+            <Link to="/app/overview">Return to overview</Link>
+          </section>
+        ) : (
+          <>
+            <header className="page-header">
+              <div>
+                <p className="eyebrow">
+                  HOSTELDESK / {page.kind === 'dashboard' ? 'HOME' : 'WORKSPACE'}
+                </p>
+                <h1>{page.title}</h1>
+                <p className="muted">{page.description}</p>
+              </div>
+              <div className="header-actions">
+                {page.export && (
+                  <Button variant="secondary" disabled={saving} onClick={exportCsv}>
+                    Export CSV
+                  </Button>
+                )}
+                {page.fields.length > 0 && (
+                  <Button onClick={() => openForm(null)}>{page.submitLabel || 'Add record'}</Button>
+                )}
+              </div>
+            </header>
+            <Alert>{error}</Alert>
+            <Alert kind="success">{notice}</Alert>
+            {form && (
+              <section className="panel form-panel" ref={formRef}>
+                <div className="panel-heading">
+                  <div>
+                    <h2>{form.label}</h2>
+                    <p>{form.confirm || 'Fields marked * are required.'}</p>
+                  </div>
+                  <button className="text-button" disabled={saving} onClick={() => setForm(null)}>
+                    Cancel
+                  </button>
+                </div>
+                <form className="form-grid" onSubmit={submit}>
+                  {fields.map((f) => (
+                    <FormField
+                      key={f.name}
+                      field={f}
+                      value={values[f.name] ?? ''}
+                      options={options(f)}
+                      onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}
+                    />
+                  ))}
+                  <div className="form-actions">
+                    <Button disabled={saving}>{saving ? 'Saving…' : form.label}</Button>
+                  </div>
+                </form>
+              </section>
+            )}
+            {page.filters && (
+              <form
+                className="filter-bar"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setFilters(
+                    Object.fromEntries(Object.entries(draftFilters).filter(([, v]) => v !== ''))
+                  );
+                  setPageNumber(1);
+                }}
+              >
+                {page.filters.map((f) => (
+                  <FormField
+                    key={f.name}
+                    field={f}
+                    value={draftFilters[f.name] ?? ''}
+                    options={options(f)}
+                    onChange={(e) => setDraftFilters((v) => ({ ...v, [f.name]: e.target.value }))}
+                  />
+                ))}
+                <Button variant="secondary">Apply filters</Button>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    setDraftFilters({});
+                    setFilters({});
+                    setPageNumber(1);
+                  }}
+                >
+                  Reset
+                </button>
+              </form>
+            )}
+            {busy ? (
+              <div className="loading" role="status">
+                <span className="spinner" />
+                Loading your workspace…
+              </div>
+            ) : page.kind === 'dashboard' ? (
+              <Dashboard metrics={rows} />
+            ) : (
+              <>
+                {page.kind === 'occupancy' && rows.length > 0 && (
+                  <section className="panel">
+                    <OccupancyChart rows={rows} />
+                  </section>
+                )}
+                <section className="panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h2>
+                        {page.kind === 'profile'
+                          ? 'Your details'
+                          : page.kind === 'notices'
+                            ? 'Latest notices'
+                            : page.kind === 'menu'
+                              ? 'Meal schedule'
+                              : 'Records'}
+                      </h2>
+                      <p>
+                        {page.single
+                          ? 'Registered hostel information'
+                          : `${rows.length} shown${total !== null ? ' · ' + total + ' total' : ''}`}
+                      </p>
+                    </div>
+                    <button className="refresh-button" onClick={load}>
+                      Refresh
+                    </button>
+                  </div>
+                  {page.kind === 'profile' && rows.length ? (
+                    <dl className="profile-details">
+                      {page.columns.map((k) => (
+                        <div key={k}>
+                          <dt>{labelFor(k)}</dt>
+                          <dd>{displayValue(k, rows[0][k])}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : page.kind === 'notices' ? (
+                    <NoticeBoard rows={rows} />
+                  ) : (
+                    <DataTable
+                      rows={rows}
+                      columns={page.columns}
+                      actions={page.actions}
+                      onAction={openForm}
+                    />
+                  )}{' '}
+                  {!page.single && (
+                    <div className="pagination">
+                      <span>Page {pageNumber}</span>
+                      <div>
+                        <button
+                          disabled={pageNumber === 1}
+                          onClick={() => setPageNumber((p) => p - 1)}
+                        >
+                          Previous
+                        </button>
+                        <button
+                          disabled={total !== null ? pageNumber * 20 >= total : rows.length < 20}
+                          onClick={() => setPageNumber((p) => p + 1)}
+                        >
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

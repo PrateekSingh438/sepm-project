@@ -5,3 +5,10 @@ coverage/
 .env
 .DS_Store
 npm-debug.log*
+
+tmp/
+.env.*.local
+D_Group04_Hostel_Management_System_EndSem/
+D_Group04_Hostel_Management_System_EndSem.zip
+
+.env.local

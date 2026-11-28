@@ -1,0 +1,84 @@
+{
+  "scope": "Independent copy of the sanitized submission source; fresh npm ci for both packages; brand-new development/test databases",
+  "node": "22.13.1",
+  "postgresql": "18",
+  "checks": [
+    {
+      "check": "schema",
+      "command": "npm.cmd run db:setup",
+      "exitCode": 0,
+      "seconds": 1.59,
+      "log": "repro-schema.log"
+    },
+    {
+      "check": "test-schema",
+      "command": "npm.cmd run db:setup:test",
+      "exitCode": 0,
+      "seconds": 1.53,
+      "log": "repro-test-schema.log"
+    },
+    {
+      "check": "seed-first",
+      "command": "npm.cmd run db:seed",
+      "exitCode": 0,
+      "seconds": 1.44,
+      "log": "repro-seed-first.log"
+    },
+    {
+      "check": "seed-repeat",
+      "command": "npm.cmd run db:seed",
+      "exitCode": 0,
+      "seconds": 1.29,
+      "log": "repro-seed-repeat.log"
+    },
+    {
+      "check": "tests",
+      "command": "npm.cmd test -- --json --outputFile=D:/sepm/tmp/evidence/repro-jest-results.json",
+      "exitCode": 0,
+      "seconds": 9.26,
+      "log": "repro-tests.log"
+    },
+    {
+      "check": "backend-lint",
+      "command": "npm.cmd run lint",
+      "exitCode": 0,
+      "seconds": 2.65,
+      "log": "repro-backend-lint.log"
+    },
+    {
+      "check": "frontend-lint",
+      "command": "npm.cmd run lint",
+      "exitCode": 0,
+      "seconds": 5.42,
+      "log": "repro-frontend-lint.log"
+    },
+    {
+      "check": "frontend-build",
+      "command": "npm.cmd run build",
+      "exitCode": 0,
+      "seconds": 1.85,
+      "log": "repro-frontend-build.log"
+    }
+  ],
+  "passed": true,
+  "browser": "not executed",
+  "installations": [
+    {
+      "package": "backend",
+      "command": "npm ci --cache D:/sepm/.npm-cache --prefer-offline",
+      "exitCode": 0,
+      "installedPackages": 453
+    },
+    {
+      "package": "frontend",
+      "command": "npm ci --cache D:/sepm/.npm-cache --prefer-offline",
+      "exitCode": 0,
+      "installedPackages": 240
+    }
+  ],
+  "finalSourceRetest": {
+    "exitCode": 0,
+    "log": "repro-final-source-tests.log",
+    "scope": "Final source after absolute-path local configuration helper"
+  }
+}
