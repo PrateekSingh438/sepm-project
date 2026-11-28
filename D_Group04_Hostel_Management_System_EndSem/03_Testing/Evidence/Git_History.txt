@@ -1,4 +1,0 @@
-55b3e29 | 2026-10-19 | Prateek Singh | Fix API routes and update Apple-inspired theme
-a2b6552 | 2026-10-18 | Prateek Singh | Build hostel management system
-6b661c4 | 2026-10-18 | Prateek Singh | Update README.md
-e16b00b | 2026-10-01 | Prateek Singh | first commit
