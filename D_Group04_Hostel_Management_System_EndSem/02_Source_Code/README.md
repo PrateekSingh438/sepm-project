@@ -1,0 +1,164 @@
+# HostelDesk
+
+A hostel management application for rooms, mess services, fees, leave, visitors and maintenance. Built with React, Express and PostgreSQL.
+
+**Group 4 · Section D** · Instructor: Dr. Satarupa Chakrabarti
+
+| Member | Registration number |
+|---|---|
+| Prateek Singh | 20243213 |
+| Pranjal Gupta | 20243211 |
+| Neeraj Singh | 20243179 |
+| Neeraj Sharma | 20243178 |
+| Nandgaonkar Sumedh Sandeep | 20243173 |
+
+## Run the demo
+
+Install **Node.js 20.19+ or 22.12+** and **PostgreSQL**. The demo launcher supports Windows and detects PostgreSQL under `C:\Program Files\PostgreSQL`.
+
+From this source directory:
+
+```powershell
+node scripts/demo.mjs
+```
+
+Open **http://127.0.0.1:5173**.
+
+The launcher installs missing dependencies, starts an isolated database on port 55432, loads synthetic data and starts both web servers in the background. It creates `backend/.env.local` and preserves any existing `.env`. The demo database accepts trusted loopback connections and is intended only for local sample data.
+
+```powershell
+# Stop the web servers
+node scripts/demo.mjs --stop
+
+# Stop the web servers and demo database
+node scripts/demo.mjs --stop --stop-db
+```
+
+Runtime files and logs stay in the ignored `tmp/` directory.
+
+## Sample accounts
+
+All sample accounts use **`password`**. They contain synthetic data and are for local demonstration only.
+
+| Role | Email |
+|---|---|
+| Administrator | admin@hostel.test |
+| Warden | warden@hostel.test |
+| Student | asha@hostel.test |
+| Mess manager | mess@hostel.test |
+| Security | security@hostel.test |
+| Maintenance | maintenance@hostel.test |
+
+Additional student accounts: `dev@hostel.test`, `mina@hostel.test`, `ravi@hostel.test`, `sara@hostel.test` and `ishaan@hostel.test`. The inactive account `inactive@hostel.test` demonstrates rejected login.
+
+## What each role can do
+
+- **Administrator:** manage staff and residents, hostels, rooms, allocations, fees, payments, reports and audit records.
+- **Warden:** allot/vacate rooms, review room changes and leave, assign complaints and publish notices.
+- **Student:** view personal records, request room changes/leave, enrol in mess, view bills, report issues and rate meals.
+- **Mess manager:** maintain menus/enrolments, record attendance, generate bills and review feedback.
+- **Security:** record visitor entry/exit and check approved outpasses.
+- **Maintenance:** view assigned repairs and mark them resolved.
+
+See the [usage guide](docs/Usage_Guide.md) and [demonstration walkthrough](docs/Demo_Walkthrough.md).
+
+## Manual setup
+
+Use this route for an existing PostgreSQL service or a non-Windows environment. PostgreSQL 18 and Node 22.13.1 were used for verification.
+
+```powershell
+npm ci --prefix backend
+npm ci --prefix frontend
+Copy-Item backend/.env.example backend/.env
+```
+
+Configure database URLs and a private `JWT_SECRET` in `backend/.env`. Create separate development and test databases with your PostgreSQL account:
+
+```powershell
+createdb -h 127.0.0.1 -U YOUR_POSTGRES_USER hostel_db
+createdb -h 127.0.0.1 -U YOUR_POSTGRES_USER hostel_db_test
+npm --prefix backend run db:setup
+npm --prefix backend run db:setup:test
+npm --prefix backend run db:seed
+```
+
+Example configuration:
+
+```dotenv
+PORT=5000
+DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:5432/hostel_db
+DATABASE_URL_TEST=postgres://USER:PASSWORD@127.0.0.1:5432/hostel_db_test
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRES_IN=8h
+```
+
+Configuration loads from `backend/.env.local`, then `backend/.env`; existing environment variables take priority. Rename/remove the demo `.env.local` when switching to another database.
+
+Run each server in a separate terminal:
+
+```powershell
+npm --prefix backend run dev
+npm --prefix frontend run dev -- --port 5173 --strictPort
+```
+
+The API uses port 5000. `/api/health` checks liveness and `/api/ready` checks the database. Set `VITE_API_URL` in `frontend/.env` if the API address changes.
+
+For an older project database, apply `database/migrations/001_endsem.sql` to both databases before running the updated application. Setup preserves existing tables; seeding preserves edited sample workflows. Historical mess fees are not automatically linked to old bills.
+
+## Test and build
+
+Configure the separate test database first. From this source directory:
+
+```powershell
+npm --prefix backend test
+npm --prefix backend run lint
+npm --prefix frontend run lint
+npm --prefix frontend run build
+npm --prefix backend audit
+npm --prefix frontend audit
+```
+
+With the demo running, check every role's configured API endpoints and lookups:
+
+```powershell
+node scripts/live-smoke.mjs
+```
+
+Recorded verification: **57 automated tests**, **85 live HTTP checks**, lint, formatting, production build and an independent clean installation passed. Both dependency audits reported zero known vulnerabilities when checked. Browser interaction, responsive visual checks, a user study and the live group demonstration remain unverified.
+
+## Project files
+
+```text
+backend/       Express API, database scripts and Jest/Supertest tests
+frontend/      React workspaces, forms, tables and CSS
+database/      PostgreSQL schema, migration and synthetic seed data
+scripts/       Local demo launcher and live HTTP verification
+docs/          Usage, demonstration and change documentation
+```
+
+
+
+## Operating rules and limits
+
+Room allocation enforces capacity, hostel gender and optional academic-year reservation. Registration is managed by staff. Room changes use vacant beds; swaps and waiting lists are outside this release.
+
+Mess bills charge enrolled calendar days minus approved leave, multiplied by the plan rate, plus extras. Attendance supports meal-count reports. Multiple enrolment periods are summed, and paying the linked fee settles its bill. Past plan/leave changes do not automatically adjust an issued bill.
+
+Payments record externally collected money. Notices are in-app, with a browser-local unread indicator. No payment gateway, email/SMS delivery, biometric/RFID, mobile app or ERP integration is included.
+
+## Troubleshooting
+
+- **Database unavailable:** start PostgreSQL and check the URL/port in the active environment file.
+- **PostgreSQL command not found:** use pgAdmin or the executables under your PostgreSQL `bin` directory.
+- **Port in use:** stop your own previous demo, or update the API/frontend configuration together.
+- **Missing column:** apply the end-semester migration to the correct database.
+- **401:** sign in again; inactive accounts and current roles are checked on each request.
+- **409:** correct the reported conflict, such as a full room, overlapping leave, duplicate bill or already-completed action.
+
+## Acknowledgements
+
+Uses React, Vite, React Router, Axios, Express, node-postgres, bcrypt, jsonwebtoken, Zod, Jest, Supertest, ESLint and Prettier under their respective licences. Exact dependencies are recorded in the lockfiles.
+
+OpenAI Codex assisted with implementation, UI styling, synthetic fixtures, tests and documentation. Outputs were checked through automated tests, live HTTP requests, code-quality checks, production compilation and PDF rendering. Team review, individual contribution confirmation and the final live demonstration remain the group's responsibility.
+
+Final report: `../01_Final_Report/Final_Project_Report.pdf`. Detailed test cases, traceability and evidence: `../03_Testing/`.

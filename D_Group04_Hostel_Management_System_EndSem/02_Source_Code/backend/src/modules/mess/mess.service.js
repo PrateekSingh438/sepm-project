@@ -1,0 +1,229 @@
+const { withTransaction } = require('../../config/db');
+
+const AppError = require('../../utils/AppError'),
+  repo = require('./mess.repository');
+
+const { daysBetweenInclusive } = require('../../utils/date');
+
+/** Calculates enrolled and leave days for a single billing month without database access. */
+
+function calculateMessBill({
+  month,
+  year,
+  startDate,
+  endDate,
+  leavePeriods = [],
+  ratePerDay,
+  extras = 0,
+}) {
+  if (!startDate)
+    return {
+      enrolledDays: 0,
+      leaveDays: 0,
+      billableDays: 0,
+      ratePerDay: Number(ratePerDay || 0),
+      extras: Number(extras),
+      rebate: 0,
+      totalAmount: 0,
+    };
+
+  const monthStart = new Date(Date.UTC(year, month - 1, 1)).toISOString().slice(0, 10),
+    monthEnd = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+
+  const start = startDate > monthStart ? startDate : monthStart,
+    end = endDate && endDate < monthEnd ? endDate : monthEnd;
+
+  const enrolledDays = daysBetweenInclusive(start, end);
+
+  const covered = new Set();
+
+  for (const period of leavePeriods) {
+    const a = period.from_date > start ? period.from_date : start,
+      b = period.to_date < end ? period.to_date : end;
+    for (
+      let d = new Date(a + 'T00:00:00Z');
+      d <= new Date(b + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() + 1)
+    )
+      covered.add(d.toISOString().slice(0, 10));
+  }
+
+  const leaveDays = covered.size,
+    billableDays = Math.max(0, enrolledDays - leaveDays),
+    rebate = leaveDays * Number(ratePerDay),
+    totalAmount = billableDays * Number(ratePerDay) + Number(extras);
+
+  return {
+    enrolledDays,
+    leaveDays,
+    billableDays,
+    ratePerDay: Number(ratePerDay),
+    extras: Number(extras),
+    rebate,
+    totalAmount,
+  };
+}
+
+/** Saves or replaces one menu for a date and meal. */
+
+async function saveMenu(input) {
+  return repo.upsertMenu(input);
+}
+
+/** Lists menu entries for a date or all dates. */
+
+async function listMenu(date, query) {
+  return repo.listMenu(date, query);
+}
+
+/** Lists enrolments after restricting student accounts to their own records. */
+
+async function listEnrolments(user, isManager, query) {
+  const id = isManager ? null : await repo.studentId(user);
+  if (!isManager && !id) throw new AppError('Student record not found', 404);
+  return repo.listEnrolments(id, query);
+}
+
+/** Starts a student enrolment when no active plan exists. */
+
+async function enrol(user, input, isManager) {
+  const studentId = isManager ? input.studentId : await repo.studentId(user);
+  if (!studentId) throw new AppError('Student record not found', 404);
+  return withTransaction(async (c) => {
+    const student = await repo.lockStudent(c, studentId);
+    if (!student) throw new AppError('Student record not found', 404);
+    if (await repo.findActiveEnrolment(c, studentId))
+      throw new AppError('Student already has an active mess enrolment', 409);
+    if (await repo.overlappingEnrolment(c, studentId, input.startDate))
+      throw new AppError('Enrolment overlaps an existing period', 409);
+    return repo.createEnrolment(c, studentId, input.planId, input.startDate);
+  });
+}
+
+/** Ends an active enrolment, enforcing ownership for student accounts. */
+
+async function endEnrolment(id, user, isManager) {
+  const owner = await repo.findEnrolmentOwner(id);
+  if (!owner) throw new AppError('Enrolment not found', 404);
+  if (!isManager && owner.user_id !== user)
+    throw new AppError('You can only end your own enrolment', 403);
+  if (owner.start_date > new Date().toISOString().slice(0, 10))
+    throw new AppError('A future enrolment cannot be ended before its start date', 409);
+  const ended = await repo.endEnrolment(id);
+  if (!ended) throw new AppError('Enrolment is not active', 409);
+  return ended;
+}
+
+/** Marks attendance only for an enrolled student. */
+
+async function markAttendance(input) {
+  return withTransaction(async (c) => {
+    const menu = await repo.getMenuItem(c, input.menuId);
+    if (!menu) throw new AppError('Menu item not found', 404);
+    if (!(await repo.isEnrolled(c, input.studentId, menu.menu_date)))
+      throw new AppError('Student is not enrolled for this date', 409);
+    return repo.upsertAttendance(c, input.studentId, input.menuId, input.status);
+  });
+}
+
+/** Generates a unique monthly bill, fee, and audit entry atomically. */
+
+async function generateBill(input, userId) {
+  return withTransaction(async (c) => {
+    await repo.lockStudent(c, input.studentId);
+
+    if (await repo.findBill(c, input.studentId, input.month, input.year))
+      throw new AppError('Bill already exists for this month', 409);
+
+    const start = new Date(Date.UTC(input.year, input.month - 1, 1)).toISOString().slice(0, 10),
+      end = new Date(Date.UTC(input.year, input.month, 0)).toISOString().slice(0, 10);
+
+    const periods = await repo.enrolmentForMonth(c, input.studentId, start, end);
+
+    if (!periods.length) throw new AppError('Student has no mess enrolment in this month', 409);
+
+    const leaves = await repo.approvedLeaves(c, input.studentId, start, end);
+
+    const parts = periods.map((e) =>
+      calculateMessBill({
+        month: input.month,
+        year: input.year,
+        startDate: e.start_date,
+        endDate: e.end_date,
+        leavePeriods: leaves,
+        ratePerDay: e.rate_per_day,
+      })
+    );
+
+    const billableDays = parts.reduce((n, b) => n + b.billableDays, 0),
+      base = parts.reduce((n, b) => n + b.totalAmount, 0);
+
+    const b = {
+      billableDays,
+      ratePerDay: billableDays
+        ? Number((base / billableDays).toFixed(2))
+        : Number(periods[0].rate_per_day),
+      rebate: parts.reduce((n, b) => n + b.rebate, 0),
+      totalAmount: Number((base + input.extras).toFixed(2)),
+    };
+
+    const bill = await repo.createBill(c, { ...b, ...input });
+
+    const fee =
+      b.totalAmount > 0
+        ? await repo.createMessFee(
+            c,
+            input.studentId,
+            b.totalAmount,
+            end,
+            'Mess bill ' + input.month + '/' + input.year,
+            bill.id
+          )
+        : null;
+
+    if (!fee) await repo.markBillPaid(c, bill.id);
+
+    await repo.audit(c, userId, 'BILL_GENERATED', bill.id);
+    return { bill: { ...bill, status: fee ? 'UNPAID' : 'PAID' }, fee };
+  });
+}
+
+/** Lists bills after enforcing student self access. */
+
+async function listBills(query, user) {
+  if (user.role === 'STUDENT') {
+    const id = await repo.studentId(user.id);
+    if (!id) throw new AppError('Student record not found', 404);
+    query = { ...query, studentId: String(id) };
+  }
+  return repo.listBills(query);
+}
+
+/** Records one feedback item for the signed-in student. */
+
+async function submitFeedback(user, input) {
+  const id = await repo.studentId(user);
+  if (!id) throw new AppError('Student record not found', 404);
+  return repo.createFeedback(user, input.mealType, input.rating, input.comments, input.date);
+}
+
+module.exports = {
+  calculateMessBill,
+  saveMenu,
+  listMenu,
+  listEnrolments,
+  enrol,
+  endEnrolment,
+  markAttendance,
+  generateBill,
+  listBills,
+  submitFeedback,
+};
+
+module.exports.listPlans = () => repo.listPlans();
+module.exports.listAttendance = (query) => repo.listAttendance(query);
+module.exports.listFeedback = async (user, query) => {
+  if (user.role === 'STUDENT' && !(await repo.studentId(user.id)))
+    throw new AppError('Student record not found', 404);
+  return repo.listFeedback(user, query);
+};

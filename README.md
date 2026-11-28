@@ -1,4 +1,4 @@
-﻿# HostelDesk
+# HostelDesk
 
 A hostel management application for rooms, mess services, fees, leave, visitors and maintenance. Built with React, Express and PostgreSQL.
 
@@ -136,7 +136,7 @@ scripts/       Local demo launcher and live HTTP verification
 docs/          Usage, demonstration and change documentation
 ```
 
-[Download the final submission ZIP](D_Group04_Hostel_Management_System_EndSem.zip). It contains `01_Final_Report/`, `02_Source_Code/` and `03_Testing/`, including the final SRS/design appendices, test cases, traceability and actual execution evidence. The ZIP is the versioned submission; the expanded working copy is ignored to avoid duplicating the app source in Git.
+[Download the final submission ZIP](D_Group04_Hostel_Management_System_EndSem.zip). It contains `01_Final_Report/`, `02_Source_Code/` and `03_Testing/`, including the final SRS/design appendices, test cases, traceability and actual execution evidence. Both the ZIP and the expanded `D_Group04_Hostel_Management_System_EndSem/` folder are included in this repository.
 
 Historical course instructions and the original SRS are retained in `docs/reference/` as baseline material. Final requirements and scope clarifications are in the submission report.
 
@@ -162,3 +162,7 @@ Payments record externally collected money. Notices are in-app, with a browser-l
 Uses React, Vite, React Router, Axios, Express, node-postgres, bcrypt, jsonwebtoken, Zod, Jest, Supertest, ESLint and Prettier under their respective licences. Exact dependencies are recorded in the lockfiles.
 
 OpenAI Codex assisted with implementation, UI styling, synthetic fixtures, tests and documentation. Outputs were checked through automated tests, live HTTP requests, code-quality checks, production compilation and PDF rendering. Team review, individual contribution confirmation and the final live demonstration remain the group's responsibility.
+
+## Evaluation folder structure
+
+The end-semester instructions specify three top-level folders: `01_Final_Report/`, `02_Source_Code/` and `03_Testing/`. The final SRS, use cases and design diagrams belong in the report appendices. The seven-folder layout belongs to the mid-semester submission and is not required again. The end-semester PDF mentions five deliverables but explicitly defines only these three locations.

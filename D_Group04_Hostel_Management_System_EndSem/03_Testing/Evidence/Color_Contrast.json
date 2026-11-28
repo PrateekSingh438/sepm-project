@@ -1,0 +1,59 @@
+{
+  "scope": "Selected static color pairs; not a complete accessibility/browser audit",
+  "pairs": [
+    {
+      "use": "body",
+      "foreground": "#192d3a",
+      "background": "#f3f6fa",
+      "ratio": 13.11
+    },
+    {
+      "use": "secondary",
+      "foreground": "#596d7b",
+      "background": "#f3f6fa",
+      "ratio": 4.97
+    },
+    {
+      "use": "primary button",
+      "foreground": "#ffffff",
+      "background": "#09776e",
+      "ratio": 5.42
+    },
+    {
+      "use": "navigation",
+      "foreground": "#d0dfe8",
+      "background": "#16344a",
+      "ratio": 9.48
+    },
+    {
+      "use": "approved status",
+      "foreground": "#21624e",
+      "background": "#e2f3ec",
+      "ratio": 6.25
+    },
+    {
+      "use": "pending status",
+      "foreground": "#895710",
+      "background": "#fff1d9",
+      "ratio": 5.48
+    },
+    {
+      "use": "rejected status",
+      "foreground": "#9c3a47",
+      "background": "#fbe7e9",
+      "ratio": 5.69
+    },
+    {
+      "use": "in-progress status",
+      "foreground": "#345c9e",
+      "background": "#e6edfc",
+      "ratio": 5.64
+    },
+    {
+      "use": "maintenance status",
+      "foreground": "#7043a0",
+      "background": "#f0e9f9",
+      "ratio": 5.91
+    }
+  ]
+}

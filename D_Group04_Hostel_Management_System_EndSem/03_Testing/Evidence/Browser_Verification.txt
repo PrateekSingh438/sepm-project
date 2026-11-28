@@ -1,0 +1,4 @@
+NOT EXECUTED
+Browser access host was unavailable. Native window selection/activation failed. Computer Use then stopped because it could not determine the current browser URL on Windows with enough confidence to enforce policy. No further browser input was attempted.
+No final-UI screenshots, interactive role-flow results, CSV download results or responsive/cross-browser acceptance are claimed.
+Run the source demo walkthrough to finish browser acceptance.

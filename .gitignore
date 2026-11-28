@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .npm-cache/
 dist/
 coverage/
@@ -11,4 +11,3 @@ __pycache__/
 .DS_Store
 tmp/
 smoke-results.json
-D_Group04_Hostel_Management_System_EndSem/
