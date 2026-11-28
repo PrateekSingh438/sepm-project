@@ -15,7 +15,8 @@ async function list(query) {
     'SELECT v.*,s.reg_no,u.name AS student_name FROM visitors v JOIN students s ON s.id=v.student_id JOIN users u ON u.id=s.user_id ORDER BY v.in_time DESC LIMIT $1 OFFSET $2',
     [limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query('SELECT COUNT(*)::int AS total FROM visitors');
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function exit(id) {

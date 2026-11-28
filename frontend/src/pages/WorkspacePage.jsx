@@ -112,6 +112,21 @@ export default function WorkspacePage() {
         let items = all;
         if (source === 'maintenance') items = items.filter((r) => r.role === 'MAINTENANCE');
         if (source === 'wardens') items = items.filter((r) => r.role === 'WARDEN');
+        if (source === 'vacantRooms' && user.role === 'STUDENT') {
+          const [meRes, roomRes] = await Promise.all([
+            client.get('/students/me').catch(() => null),
+            client.get('/allotments/me').catch(() => null),
+          ]);
+          const me = meRes?.data?.data,
+            currentRoomId = roomRes?.data?.data?.room_id;
+          if (me)
+            items = items.filter(
+              (r) =>
+                r.gender_type === me.gender &&
+                (!r.allowed_year || r.allowed_year === me.year) &&
+                r.id !== currentRoomId
+            );
+        }
         return [source, items];
       })
     )
@@ -124,7 +139,7 @@ export default function WorkspacePage() {
     return () => {
       active = false;
     };
-  }, [page, notice]);
+  }, [page, notice, user.role]);
   function options(f) {
     if (f.source === 'years')
       return Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: 'Year ' + (i + 1) }));
@@ -145,6 +160,14 @@ export default function WorkspacePage() {
               : [r.name, r.reg_no].filter(Boolean).join(' · '),
     }));
   }
+  function mapRowValues(action, row) {
+    const v = {};
+    if (row)
+      for (const f of action.fields)
+        v[f.name] =
+          f.name === 'id' ? row.id : f.boolean ? String(row[f.name]) : (row[f.name] ?? '');
+    return v;
+  }
   function openForm(action, row) {
     setForm(
       action || {
@@ -154,12 +177,7 @@ export default function WorkspacePage() {
         method: 'post',
       }
     );
-    const v = {};
-    if (row)
-      for (const f of action.fields)
-        v[f.name] =
-          f.name === 'id' ? row.id : f.boolean ? String(row[f.name]) : (row[f.name] ?? '');
-    setValues(v);
+    setValues(row ? mapRowValues(action, row) : {});
     setError('');
     setNotice('');
     window.setTimeout(
@@ -177,7 +195,10 @@ export default function WorkspacePage() {
       for (const f of form.fields) {
         const v = values[f.name];
         if (v === '' || v === undefined) {
-          if (f.required === false) continue;
+          if (f.required === false) {
+            if (f.nullable) body[f.name] = null;
+            continue;
+          }
         }
         body[f.name] = f.boolean ? v === 'true' : f.type === 'number' || f.numeric ? Number(v) : v;
       }
@@ -296,7 +317,17 @@ export default function WorkspacePage() {
                       field={f}
                       value={values[f.name] ?? ''}
                       options={options(f)}
-                      onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        if (f.name === 'id') {
+                          const picked = rows.find((r) => String(r.id) === String(nextVal));
+                          if (picked) {
+                            setValues(mapRowValues(form, picked));
+                            return;
+                          }
+                        }
+                        setValues((v) => ({ ...v, [f.name]: nextVal }));
+                      }}
                     />
                   ))}
                   <div className="form-actions">

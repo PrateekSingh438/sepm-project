@@ -32,9 +32,9 @@ const roomFields = [
 const studentFields = [
   field('department', 'Department'),
   field('year', 'Academic year', 'number', { min: 1, max: 10 }),
-  field('guardian_name', 'Guardian name', 'text', { required: false }),
-  field('guardian_phone', 'Guardian phone', 'tel', { required: false }),
-  text('address', 'Address', { required: false }),
+  field('guardian_name', 'Guardian name', 'text', { required: false, nullable: true }),
+  field('guardian_phone', 'Guardian phone', 'tel', { required: false, nullable: true }),
+  text('address', 'Address', { required: false, nullable: true }),
 ];
 
 const roomFilters = [
@@ -151,7 +151,8 @@ const fees = () =>
     '/fees',
     [
       'id',
-      'student_id',
+      'student_name',
+      'reg_no',
       'fee_type',
       'description',
       'amount',
@@ -308,7 +309,7 @@ export const rolePages = {
           action('Edit profile', '/students/:id', [
             id('Student'),
             field('name', 'Full name'),
-            field('phone', 'Phone', 'tel', { required: false }),
+            field('phone', 'Phone', 'tel', { required: false, nullable: true }),
             ...studentFields,
           ]),
         ],
@@ -521,7 +522,8 @@ export const rolePages = {
       '/mess/bills',
       [
         'id',
-        'student_id',
+        'student_name',
+        'reg_no',
         'month',
         'year',
         'billable_days',
@@ -546,7 +548,7 @@ export const rolePages = {
     page(
       'Feedback',
       '/mess/feedback',
-      ['student_id', 'meal_type', 'rating', 'comments', 'feedback_date'],
+      ['student_name', 'reg_no', 'meal_type', 'rating', 'comments', 'feedback_date'],
       { description: 'Student suggestions and meal ratings.' }
     ),
     noticePage(),
@@ -556,7 +558,7 @@ export const rolePages = {
     page(
       'Visitor log',
       '/visitors',
-      ['id', 'visitor_name', 'student_id', 'relation', 'in_time', 'out_time'],
+      ['id', 'visitor_name', 'student_name', 'reg_no', 'relation', 'in_time', 'out_time'],
       {
         fields: [
           student(),
@@ -585,7 +587,7 @@ export const rolePages = {
     page(
       'Assigned complaints',
       '/complaints',
-      ['id', 'student_name', 'room_id', 'category', 'description', 'status'],
+      ['id', 'student_name', 'hostel_name', 'room_number', 'category', 'description', 'status'],
       {
         description: 'Your assigned repair requests and completed work.',
         actions: [

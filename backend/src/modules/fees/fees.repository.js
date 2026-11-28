@@ -12,10 +12,14 @@ async function create(input) {
 async function list(studentId, query) {
   const { page, limit, offset } = getPagination(query);
   const { rows } = await db.query(
-    'SELECT f.*,COALESCE(SUM(p.amount),0)::numeric AS paid_amount FROM fees f LEFT JOIN payments p ON p.fee_id=f.id WHERE ($1::int IS NULL OR f.student_id=$1) GROUP BY f.id ORDER BY f.due_date DESC LIMIT $2 OFFSET $3',
+    'SELECT f.*,s.reg_no,u.name AS student_name,COALESCE(SUM(p.amount),0)::numeric AS paid_amount FROM fees f JOIN students s ON s.id=f.student_id JOIN users u ON u.id=s.user_id LEFT JOIN payments p ON p.fee_id=f.id WHERE ($1::int IS NULL OR f.student_id=$1) GROUP BY f.id,s.reg_no,u.name ORDER BY f.due_date DESC LIMIT $2 OFFSET $3',
     [studentId, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM fees WHERE ($1::int IS NULL OR student_id=$1)',
+    [studentId]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function studentId(user) {

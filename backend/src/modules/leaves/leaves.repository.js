@@ -32,7 +32,11 @@ async function listMine(sid, query) {
     'SELECT * FROM leave_requests WHERE student_id=$1 ORDER BY created_at DESC LIMIT $2 OFFSET $3',
     [sid, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM leave_requests WHERE student_id=$1',
+    [sid]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function list(query) {
@@ -42,7 +46,11 @@ async function list(query) {
     'SELECT l.*,s.reg_no,u.name AS student_name FROM leave_requests l JOIN students s ON s.id=l.student_id JOIN users u ON u.id=s.user_id WHERE ($1::text IS NULL OR l.status=$1) ORDER BY l.created_at DESC LIMIT $2 OFFSET $3',
     [status, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM leave_requests WHERE ($1::text IS NULL OR status=$1)',
+    [status]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function findPending(c, id) {

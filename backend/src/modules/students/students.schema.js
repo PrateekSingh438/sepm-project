@@ -22,12 +22,12 @@ const updateSchema = z.object({
   params: z.object({ id: z.coerce.number().int().positive() }),
   body: z.object({
     name: z.string().trim().min(1).optional(),
-    phone: z.string().optional(),
+    phone: z.string().nullable().optional(),
     department: z.string().trim().min(1),
     year: z.number().int().min(1).max(10),
-    guardian_name: z.string().optional(),
-    guardian_phone: z.string().optional(),
-    address: z.string().optional(),
+    guardian_name: z.string().nullable().optional(),
+    guardian_phone: z.string().nullable().optional(),
+    address: z.string().nullable().optional(),
   }),
 });
 

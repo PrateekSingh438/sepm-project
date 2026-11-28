@@ -58,8 +58,8 @@ async function update(client, id, input) {
       409
     );
   await client.query(
-    'UPDATE users SET name=COALESCE($1,name),phone=COALESCE($2,phone) WHERE id=(SELECT user_id FROM students WHERE id=$3)',
-    [input.name ?? null, input.phone ?? null, id]
+    'UPDATE users SET name=COALESCE($1,name),phone=CASE WHEN $2::boolean THEN $3 ELSE phone END WHERE id=(SELECT user_id FROM students WHERE id=$4)',
+    [input.name ?? null, input.phone !== undefined, input.phone || null, id]
   );
   const { rows } = await client.query(
     'UPDATE students SET department=$1,year=$2,guardian_name=$3,guardian_phone=$4,address=$5 WHERE id=$6 RETURNING *',

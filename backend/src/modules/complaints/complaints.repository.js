@@ -25,10 +25,14 @@ async function create(sid, roomId, input) {
 async function list(query) {
   const { page, limit, offset } = getPagination(query);
   const { rows } = await db.query(
-    'SELECT c.*,s.reg_no,u.name AS student_name,staff.name AS assigned_name FROM complaints c JOIN students s ON s.id=c.student_id JOIN users u ON u.id=s.user_id LEFT JOIN users staff ON staff.id=c.assigned_to WHERE ($1::int IS NULL OR c.student_id=$1) AND ($2::int IS NULL OR c.assigned_to=$2) ORDER BY c.created_at DESC LIMIT $3 OFFSET $4',
+    'SELECT c.*,s.reg_no,u.name AS student_name,staff.name AS assigned_name,r.room_number,h.name AS hostel_name FROM complaints c JOIN students s ON s.id=c.student_id JOIN users u ON u.id=s.user_id LEFT JOIN users staff ON staff.id=c.assigned_to LEFT JOIN rooms r ON r.id=c.room_id LEFT JOIN hostels h ON h.id=r.hostel_id WHERE ($1::int IS NULL OR c.student_id=$1) AND ($2::int IS NULL OR c.assigned_to=$2) ORDER BY c.created_at DESC LIMIT $3 OFFSET $4',
     [query.studentId || null, query.assignedTo || null, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM complaints WHERE ($1::int IS NULL OR student_id=$1) AND ($2::int IS NULL OR assigned_to=$2)',
+    [query.studentId || null, query.assignedTo || null]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function maintenanceUser(id) {

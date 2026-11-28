@@ -12,7 +12,10 @@ async function createUser(input) {
 
 /** Updates the supported account profile fields. */
 
-async function updateUser(id, input) {
+async function updateUser(id, input, actorId) {
+  if (actorId && id === actorId && (!input.is_active || input.role !== 'ADMIN'))
+    throw new AppError('You cannot deactivate or demote your own administrator account', 409);
+
   if (input.role !== 'STUDENT' && (await repo.hasStudent(id)))
     throw new AppError('A student profile must retain its student role', 409);
 

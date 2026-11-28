@@ -42,7 +42,11 @@ async function listEnrolments(studentId, query) {
     'SELECT e.*,s.reg_no,p.name AS plan_name,p.rate_per_day,u.name AS student_name FROM mess_enrolments e JOIN students s ON s.id=e.student_id JOIN users u ON u.id=s.user_id JOIN mess_plans p ON p.id=e.plan_id WHERE ($1::int IS NULL OR e.student_id=$1) ORDER BY e.start_date DESC LIMIT $2 OFFSET $3',
     [studentId, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM mess_enrolments WHERE ($1::int IS NULL OR student_id=$1)',
+    [studentId]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function findActiveEnrolment(c, id) {
@@ -145,10 +149,14 @@ async function listBills(query) {
     month = query.month ? Number(query.month) : null,
     year = query.year ? Number(query.year) : null;
   const { rows } = await db.query(
-    'SELECT * FROM mess_bills WHERE ($1::int IS NULL OR student_id=$1) AND ($2::int IS NULL OR month=$2) AND ($3::int IS NULL OR year=$3) ORDER BY year DESC,month DESC LIMIT $4 OFFSET $5',
+    'SELECT b.*,s.reg_no,u.name AS student_name FROM mess_bills b JOIN students s ON s.id=b.student_id JOIN users u ON u.id=s.user_id WHERE ($1::int IS NULL OR b.student_id=$1) AND ($2::int IS NULL OR b.month=$2) AND ($3::int IS NULL OR b.year=$3) ORDER BY b.year DESC,b.month DESC LIMIT $4 OFFSET $5',
     [sid, month, year, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM mess_bills WHERE ($1::int IS NULL OR student_id=$1) AND ($2::int IS NULL OR month=$2) AND ($3::int IS NULL OR year=$3)',
+    [sid, month, year]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function createFeedback(user, meal, rating, comments, date) {
@@ -192,17 +200,22 @@ async function listAttendance(query) {
     `SELECT a.*,u.name AS student_name,m.menu_date,m.meal_type FROM meal_attendance a JOIN students s ON s.id=a.student_id JOIN users u ON u.id=s.user_id JOIN menu m ON m.id=a.menu_id ORDER BY m.menu_date DESC,a.id DESC LIMIT $1 OFFSET $2`,
     [limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query('SELECT COUNT(*)::int AS total FROM meal_attendance');
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function listFeedback(user, query) {
   const { page, limit, offset } = getPagination(query);
   const sid = user.role === 'STUDENT' ? await studentId(user.id) : null;
   const { rows } = await db.query(
-    'SELECT * FROM mess_feedback WHERE ($1::int IS NULL OR student_id=$1) ORDER BY created_at DESC LIMIT $2 OFFSET $3',
+    'SELECT f.*,s.reg_no,u.name AS student_name FROM mess_feedback f JOIN students s ON s.id=f.student_id JOIN users u ON u.id=s.user_id WHERE ($1::int IS NULL OR f.student_id=$1) ORDER BY f.created_at DESC LIMIT $2 OFFSET $3',
     [sid, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM mess_feedback WHERE ($1::int IS NULL OR student_id=$1)',
+    [sid]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 module.exports.listPlans = listPlans;

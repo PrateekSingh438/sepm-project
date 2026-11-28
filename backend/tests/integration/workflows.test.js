@@ -174,5 +174,48 @@ describe('fee payment flow', () => {
       .get('/api/fees?studentId=' + ids['ITEST-' + suffix + '-1'])
       .set('Authorization', 'Bearer ' + adminToken);
     expect(list.body.data.items[0].status).toBe('PAID');
+    expect(list.body.data.items[0].student_name).toBe('Integration One');
+    expect(typeof list.body.data.total).toBe('number');
+  });
+});
+describe('account, room and profile update safeguards', () => {
+  test('blocks self-deactivation, closing occupied rooms, and supports clearing student phone', async () => {
+    const me = await request(app).get('/api/auth/me').set('Authorization', 'Bearer ' + adminToken);
+    const selfDeactivate = await request(app)
+      .patch('/api/users/' + me.body.data.id)
+      .set('Authorization', 'Bearer ' + adminToken)
+      .send({ name: me.body.data.name, role: 'ADMIN', is_active: false });
+    expect(selfDeactivate.status).toBe(409);
+
+    const occupiedClose = await request(app)
+      .patch('/api/rooms/' + ids.room)
+      .set('Authorization', 'Bearer ' + wardenToken)
+      .send({ floor: 1, capacity: 1, status: 'CLOSED' });
+    expect(occupiedClose.status).toBe(409);
+
+    const sid = ids['ITEST-' + suffix + '-1'];
+    const withPhone = await request(app)
+      .patch('/api/students/' + sid)
+      .set('Authorization', 'Bearer ' + adminToken)
+      .send({ department: 'Integration', year: 1, phone: '9876543210' });
+    expect(withPhone.status).toBe(200);
+    const preserved = await request(app)
+      .patch('/api/students/' + sid)
+      .set('Authorization', 'Bearer ' + adminToken)
+      .send({ department: 'CS', year: 1 });
+    expect(preserved.status).toBe(200);
+    expect(
+      (await request(app).get('/api/students/' + sid).set('Authorization', 'Bearer ' + adminToken))
+        .body.data.phone
+    ).toBe('9876543210');
+    const cleared = await request(app)
+      .patch('/api/students/' + sid)
+      .set('Authorization', 'Bearer ' + adminToken)
+      .send({ department: 'CS', year: 1, phone: null });
+    expect(cleared.status).toBe(200);
+    expect(
+      (await request(app).get('/api/students/' + sid).set('Authorization', 'Bearer ' + adminToken))
+        .body.data.phone
+    ).toBeNull();
   });
 });
