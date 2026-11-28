@@ -1,4 +1,4 @@
-﻿const statusNames = {
+const statusNames = {
   ACTIVE: 'Active',
   AVAILABLE: 'Available',
   PENDING: 'Pending',
@@ -43,6 +43,7 @@ const labels = {
   in_time: 'Arrival',
   out_time: 'Departure',
   entity_id: 'Record ref',
+  roommates_summary: 'Roommates',
 };
 export function labelFor(key) {
   return labels[key] || key.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());

@@ -66,10 +66,23 @@ async function decide(c, id, status, user) {
   return rows[0];
 }
 
-async function audit(c, user, id) {
+async function findOwnerForUpdate(c, id) {
+  const { rows } = await c.query(
+    'SELECT l.*,s.user_id FROM leave_requests l JOIN students s ON s.id=l.student_id WHERE l.id=$1 FOR UPDATE OF l',
+    [id]
+  );
+  return rows[0];
+}
+
+async function remove(c, id) {
+  const { rows } = await c.query('DELETE FROM leave_requests WHERE id=$1 RETURNING *', [id]);
+  return rows[0];
+}
+
+async function audit(c, user, id, action = 'LEAVE_DECIDED') {
   await c.query('INSERT INTO audit_logs(user_id,action,entity,entity_id) VALUES($1,$2,$3,$4)', [
     user,
-    'LEAVE_DECIDED',
+    action,
     'leave_requests',
     id,
   ]);
@@ -91,6 +104,8 @@ module.exports = {
   listMine,
   list,
   findPending,
+  findOwnerForUpdate,
+  remove,
   decide,
   audit,
   todayOutpasses,

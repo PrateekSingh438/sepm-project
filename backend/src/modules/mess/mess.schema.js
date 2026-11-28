@@ -44,6 +44,25 @@ const feedbackSchema = z.object({
   }),
 });
 
+const planBody = z.object({
+  name: z.string().trim().min(1),
+  meals_per_day: z.number().int().min(1).max(3),
+  rate_per_day: z.number().min(0).multipleOf(0.01),
+});
+
+const createPlanSchema = z.object({ body: planBody });
+
+const updatePlanSchema = z.object({
+  params: idSchema.shape.params,
+  body: planBody,
+});
+
+const copyWeekSchema = z.object({
+  body: z.object({
+    targetStartDate: z.string().date(),
+  }),
+});
+
 module.exports = {
   menuSchema,
   enrolSchema,
@@ -51,4 +70,7 @@ module.exports = {
   attendanceSchema,
   billSchema,
   feedbackSchema,
+  createPlanSchema,
+  updatePlanSchema,
+  copyWeekSchema,
 };

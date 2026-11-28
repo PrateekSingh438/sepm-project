@@ -20,8 +20,16 @@ async function decide(req, res) {
   res.json({ success: true, data: await s.decide(+req.params.id, req.body.decision, req.user.id) });
 }
 
+async function cancel(req, res) {
+  res.json({
+    success: true,
+    data: await s.cancel(Number(req.params.id), req.user.id),
+    message: 'Leave request cancelled',
+  });
+}
+
 async function today(req, res) {
   res.json({ success: true, data: await s.todayOutpasses() });
 }
 
-module.exports = { create, mine, list, decide, today };
+module.exports = { create, mine, list, decide, cancel, today };

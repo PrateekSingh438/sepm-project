@@ -194,6 +194,35 @@ async function listPlans() {
   return (await db.query('SELECT * FROM mess_plans ORDER BY rate_per_day DESC')).rows;
 }
 
+async function createPlan({ name, meals_per_day, rate_per_day }) {
+  const { rows } = await db.query(
+    'INSERT INTO mess_plans(name,meals_per_day,rate_per_day) VALUES($1,$2,$3) RETURNING *',
+    [name, meals_per_day, rate_per_day]
+  );
+  return rows[0];
+}
+
+async function updatePlan(id, { name, meals_per_day, rate_per_day }) {
+  const { rows } = await db.query(
+    'UPDATE mess_plans SET name=$1,meals_per_day=$2,rate_per_day=$3 WHERE id=$4 RETURNING *',
+    [name, meals_per_day, rate_per_day, id]
+  );
+  return rows[0];
+}
+
+async function copyWeekMenu(targetStartDate) {
+  const { rows } = await db.query(
+    `INSERT INTO menu(menu_date,meal_type,items)
+     SELECT (menu_date + INTERVAL '7 days')::date, meal_type, items
+     FROM menu
+     WHERE menu_date BETWEEN ($1::date - INTERVAL '7 days')::date AND ($1::date - INTERVAL '1 day')::date
+     ON CONFLICT(menu_date,meal_type) DO UPDATE SET items=EXCLUDED.items
+     RETURNING *`,
+    [targetStartDate]
+  );
+  return rows;
+}
+
 async function listAttendance(query) {
   const { page, limit, offset } = getPagination(query);
   const { rows } = await db.query(
@@ -227,6 +256,9 @@ async function feedbackForInsights(days = 30) {
 }
 
 module.exports.listPlans = listPlans;
+module.exports.createPlan = createPlan;
+module.exports.updatePlan = updatePlan;
+module.exports.copyWeekMenu = copyWeekMenu;
 module.exports.listAttendance = listAttendance;
 module.exports.listFeedback = listFeedback;
 module.exports.feedbackForInsights = feedbackForInsights;

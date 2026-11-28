@@ -11,11 +11,16 @@ async function create(input) {
 
 async function list(query) {
   const { page, limit, offset } = getPagination(query);
+  const status = query.status?.trim() || null;
+  const q = query.q?.trim() ? `%${query.q.trim()}%` : null;
   const { rows } = await db.query(
-    'SELECT v.*,s.reg_no,u.name AS student_name FROM visitors v JOIN students s ON s.id=v.student_id JOIN users u ON u.id=s.user_id ORDER BY v.in_time DESC LIMIT $1 OFFSET $2',
-    [limit, offset]
+    "SELECT v.*,s.reg_no,u.name AS student_name FROM visitors v JOIN students s ON s.id=v.student_id JOIN users u ON u.id=s.user_id WHERE ($3::text IS NULL OR ($3='inside' AND v.out_time IS NULL) OR ($3='exited' AND v.out_time IS NOT NULL)) AND ($4::text IS NULL OR v.visitor_name ILIKE $4 OR u.name ILIKE $4 OR s.reg_no ILIKE $4) ORDER BY v.in_time DESC LIMIT $1 OFFSET $2",
+    [limit, offset, status, q]
   );
-  const count = await db.query('SELECT COUNT(*)::int AS total FROM visitors');
+  const count = await db.query(
+    "SELECT COUNT(*)::int AS total FROM visitors v JOIN students s ON s.id=v.student_id JOIN users u ON u.id=s.user_id WHERE ($1::text IS NULL OR ($1='inside' AND v.out_time IS NULL) OR ($1='exited' AND v.out_time IS NOT NULL)) AND ($2::text IS NULL OR v.visitor_name ILIKE $2 OR u.name ILIKE $2 OR s.reg_no ILIKE $2)",
+    [status, q]
+  );
   return { items: rows, page, limit, total: count.rows[0].total };
 }
 

@@ -12,7 +12,7 @@ router.get('/summary', wrap(c.summary));
 
 router.use(allow('ADMIN', 'WARDEN'));
 
-router.get('/audit', allow('ADMIN'), wrap(c.auditLog));
+router.get('/audit', allow('ADMIN'), validate(s.auditSchema), wrap(c.auditLog));
 
 router.get('/occupancy', validate(s.occupancySchema), wrap(c.occupancy));
 

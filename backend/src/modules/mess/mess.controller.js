@@ -61,6 +61,18 @@ async function plans(_req, res) {
   res.json({ success: true, data: await s.listPlans() });
 }
 
+async function createPlan(req, res) {
+  res.status(201).json({ success: true, data: await s.createPlan(req.body) });
+}
+
+async function updatePlan(req, res) {
+  res.json({ success: true, data: await s.updatePlan(Number(req.params.id), req.body) });
+}
+
+async function copyWeekMenu(req, res) {
+  res.status(201).json({ success: true, data: await s.copyWeekMenu(req.body.targetStartDate) });
+}
+
 async function attendanceList(req, res) {
   res.json({ success: true, data: await s.listAttendance(req.query) });
 }
@@ -76,6 +88,9 @@ async function feedbackInsights(req, res) {
 }
 
 module.exports.plans = plans;
+module.exports.createPlan = createPlan;
+module.exports.updatePlan = updatePlan;
+module.exports.copyWeekMenu = copyWeekMenu;
 module.exports.attendanceList = attendanceList;
 module.exports.feedbackList = feedbackList;
 module.exports.feedbackInsights = feedbackInsights;

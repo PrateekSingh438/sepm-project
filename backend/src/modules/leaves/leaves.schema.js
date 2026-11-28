@@ -13,4 +13,6 @@ const decisionSchema = z.object({
   body: z.object({ decision: z.enum(['APPROVED', 'REJECTED']) }),
 });
 
-module.exports = { requestSchema, decisionSchema };
+const idSchema = z.object({ params: z.object({ id: z.coerce.number().int().positive() }) });
+
+module.exports = { requestSchema, decisionSchema, idSchema };

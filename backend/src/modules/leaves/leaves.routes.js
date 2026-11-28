@@ -18,4 +18,8 @@ router.get('/', allow('WARDEN', 'ADMIN'), wrap(c.list));
 
 router.patch('/:id/decision', allow('WARDEN', 'ADMIN'), validate(s.decisionSchema), wrap(c.decide));
 
+router.delete('/:id/cancel', allow('STUDENT'), validate(s.idSchema), wrap(c.cancel));
+
+router.delete('/:id', allow('STUDENT'), validate(s.idSchema), wrap(c.cancel));
+
 module.exports = router;

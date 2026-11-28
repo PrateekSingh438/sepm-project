@@ -295,9 +295,11 @@ async function summarizeWithGemini(grouped) {
     'Data: ' +
     JSON.stringify(grouped);
 
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+
   try {
     const res = await globalThis.fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -350,6 +352,23 @@ async function feedbackInsights(days = 30) {
   });
 }
 
+async function createPlan(input) {
+  return repo.createPlan(input);
+}
+
+async function updatePlan(id, input) {
+  const plan = await repo.updatePlan(id, input);
+  if (!plan) throw new AppError('Mess plan not found', 404);
+  return plan;
+}
+
+async function copyWeekMenu(targetStartDate) {
+  const copied = await repo.copyWeekMenu(targetStartDate);
+  if (!copied.length)
+    throw new AppError('No menu items found in the previous 7 days to copy', 404);
+  return { copiedCount: copied.length, items: copied };
+}
+
 module.exports = {
   calculateMessBill,
   saveMenu,
@@ -363,6 +382,9 @@ module.exports = {
   submitFeedback,
   analyzeFeedbackLocally,
   feedbackInsights,
+  createPlan,
+  updatePlan,
+  copyWeekMenu,
 };
 
 module.exports.listPlans = () => repo.listPlans();

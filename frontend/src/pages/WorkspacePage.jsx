@@ -93,7 +93,12 @@ export default function WorkspacePage() {
     let active = true;
     const sources = [
       ...new Set(
-        [...page.fields, ...(page.filters || []), ...(page.actions || []).flatMap((a) => a.fields)]
+        [
+          ...page.fields,
+          ...(page.filters || []),
+          ...(page.actions || []).flatMap((a) => a.fields),
+          ...(page.headerActions || []).flatMap((a) => a.fields),
+        ]
           .map((f) => f.source)
           .filter((s) => s && s !== 'records' && s !== 'years')
       ),
@@ -204,8 +209,16 @@ export default function WorkspacePage() {
       }
       const url = form.endpoint.replace(':id', body.id);
       delete body.id;
-      await client[form.method](url, body);
-      setNotice(form.method === 'post' ? 'Record saved.' : 'Changes saved.');
+      const { data: saved } = await client[form.method](url, body);
+      setNotice(
+        saved?.data?.copiedCount !== undefined
+          ? `${saved.data.copiedCount} menu items copied.`
+          : form.method === 'delete'
+            ? saved?.message || 'Record cancelled.'
+            : form.method === 'post'
+              ? 'Record saved.'
+              : 'Changes saved.'
+      );
       setForm(null);
       setValues({});
       await load();
@@ -292,6 +305,11 @@ export default function WorkspacePage() {
                     Export CSV
                   </Button>
                 )}
+                {(page.headerActions || []).map((a) => (
+                  <Button key={a.label} variant="secondary" onClick={() => openForm(a)}>
+                    {a.label}
+                  </Button>
+                ))}
                 {page.fields.length > 0 && (
                   <Button onClick={() => openForm(null)}>{page.submitLabel || 'Add record'}</Button>
                 )}
