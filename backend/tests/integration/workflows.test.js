@@ -180,7 +180,9 @@ describe('fee payment flow', () => {
 });
 describe('account, room and profile update safeguards', () => {
   test('blocks self-deactivation, closing occupied rooms, and supports clearing student phone', async () => {
-    const me = await request(app).get('/api/auth/me').set('Authorization', 'Bearer ' + adminToken);
+    const me = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', 'Bearer ' + adminToken);
     const selfDeactivate = await request(app)
       .patch('/api/users/' + me.body.data.id)
       .set('Authorization', 'Bearer ' + adminToken)
@@ -205,8 +207,11 @@ describe('account, room and profile update safeguards', () => {
       .send({ department: 'CS', year: 1 });
     expect(preserved.status).toBe(200);
     expect(
-      (await request(app).get('/api/students/' + sid).set('Authorization', 'Bearer ' + adminToken))
-        .body.data.phone
+      (
+        await request(app)
+          .get('/api/students/' + sid)
+          .set('Authorization', 'Bearer ' + adminToken)
+      ).body.data.phone
     ).toBe('9876543210');
     const cleared = await request(app)
       .patch('/api/students/' + sid)
@@ -214,8 +219,11 @@ describe('account, room and profile update safeguards', () => {
       .send({ department: 'CS', year: 1, phone: null });
     expect(cleared.status).toBe(200);
     expect(
-      (await request(app).get('/api/students/' + sid).set('Authorization', 'Bearer ' + adminToken))
-        .body.data.phone
+      (
+        await request(app)
+          .get('/api/students/' + sid)
+          .set('Authorization', 'Bearer ' + adminToken)
+      ).body.data.phone
     ).toBeNull();
   });
 });
@@ -237,9 +245,9 @@ describe('table search filters, mess plans CRUD, and weekly menu copy', () => {
       .get('/api/fees?status=PAID&feeType=HOSTEL&studentId=' + ids['ITEST-' + suffix + '-1'])
       .set('Authorization', 'Bearer ' + adminToken);
     expect(feeRes.status).toBe(200);
-    expect(feeRes.body.data.items.every((f) => f.status === 'PAID' && f.fee_type === 'HOSTEL')).toBe(
-      true
-    );
+    expect(
+      feeRes.body.data.items.every((f) => f.status === 'PAID' && f.fee_type === 'HOSTEL')
+    ).toBe(true);
 
     const comp = await request(app)
       .post('/api/complaints')
@@ -247,7 +255,10 @@ describe('table search filters, mess plans CRUD, and weekly menu copy', () => {
       .send({ category: 'Electrical', description: 'Fan switch ' + suffix });
     expect(comp.status).toBe(201);
     const compRes = await request(app)
-      .get('/api/complaints?status=OPEN&category=Electrical&q=' + encodeURIComponent('Fan switch ' + suffix))
+      .get(
+        '/api/complaints?status=OPEN&category=Electrical&q=' +
+          encodeURIComponent('Fan switch ' + suffix)
+      )
       .set('Authorization', 'Bearer ' + wardenToken);
     expect(compRes.status).toBe(200);
     expect(compRes.body.data.items.some((c) => c.id === comp.body.data.id)).toBe(true);
@@ -380,9 +391,11 @@ describe('student leave cancellation and roommate view', () => {
       .set('Authorization', 'Bearer ' + studentToken);
     expect(cancelled.status).toBe(200);
     expect(
-      (await request(app).get('/api/leaves/me').set('Authorization', 'Bearer ' + studentToken)).body.data.items.some(
-        (l) => l.id === pending.body.data.id
-      )
+      (
+        await request(app)
+          .get('/api/leaves/me')
+          .set('Authorization', 'Bearer ' + studentToken)
+      ).body.data.items.some((l) => l.id === pending.body.data.id)
     ).toBe(false);
 
     const approved = await request(app)

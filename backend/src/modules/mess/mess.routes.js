@@ -10,7 +10,12 @@ router.use(auth);
 
 router.get('/plans', wrap(c.plans));
 
-router.post('/plans', allow('ADMIN', 'MESS_MANAGER'), validate(s.createPlanSchema), wrap(c.createPlan));
+router.post(
+  '/plans',
+  allow('ADMIN', 'MESS_MANAGER'),
+  validate(s.createPlanSchema),
+  wrap(c.createPlan)
+);
 
 router.patch(
   '/plans/:id',

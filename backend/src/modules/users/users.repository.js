@@ -24,8 +24,7 @@ async function list(query) {
   const { page, limit, offset } = getPagination(query);
   const q = query.q?.trim() ? `%${query.q.trim()}%` : null;
   const role = query.role?.trim() || null;
-  const isActive =
-    query.is_active === 'true' ? true : query.is_active === 'false' ? false : null;
+  const isActive = query.is_active === 'true' ? true : query.is_active === 'false' ? false : null;
 
   const { rows } = await db.query(
     'SELECT id,name,email,role,phone,is_active FROM users WHERE ($3::text IS NULL OR name ILIKE $3 OR email ILIKE $3) AND ($4::text IS NULL OR role=$4) AND ($5::boolean IS NULL OR is_active=$5) ORDER BY id LIMIT $1 OFFSET $2',

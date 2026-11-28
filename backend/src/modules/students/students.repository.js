@@ -30,7 +30,8 @@ async function list(query) {
   const q = query.q?.trim() ? `%${query.q.trim()}%` : null;
   const department = query.department?.trim() ? `%${query.department.trim()}%` : null;
   const parsedYear = Number(query.year);
-  const year = Number.isInteger(parsedYear) && parsedYear >= 1 && parsedYear <= 10 ? parsedYear : null;
+  const year =
+    Number.isInteger(parsedYear) && parsedYear >= 1 && parsedYear <= 10 ? parsedYear : null;
 
   const result = await db.query(
     'SELECT s.*,u.name,u.email,u.phone FROM students s JOIN users u ON u.id=s.user_id WHERE ($3::text IS NULL OR u.name ILIKE $3 OR s.reg_no ILIKE $3 OR s.department ILIKE $3) AND ($4::text IS NULL OR s.department ILIKE $4) AND ($5::int IS NULL OR s.year=$5) ORDER BY s.id LIMIT $1 OFFSET $2',

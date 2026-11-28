@@ -257,7 +257,10 @@ function analyzeFeedbackLocally(items) {
     neg = 0;
 
   for (const r of items) {
-    const words = String(r.comments || '').toLowerCase().match(/[a-z]{3,}/g) || [];
+    const words =
+      String(r.comments || '')
+        .toLowerCase()
+        .match(/[a-z]{3,}/g) || [];
     for (const w of words) {
       if (POSITIVE_WORDS.has(w)) pos++;
       if (NEGATIVE_WORDS.has(w)) neg++;
@@ -274,7 +277,10 @@ function analyzeFeedbackLocally(items) {
     .slice(0, 4)
     .map(([word]) => word);
 
-  const recentComments = items.map((r) => r.comments).filter(Boolean).slice(0, 2);
+  const recentComments = items
+    .map((r) => r.comments)
+    .filter(Boolean)
+    .slice(0, 2);
 
   return {
     sentiment,
@@ -332,7 +338,10 @@ async function feedbackInsights(days = 30) {
     byMeal.map(([meal, list]) => ({
       meal_type: meal,
       ratings: list.map((x) => Number(x.rating)),
-      comments: list.map((x) => x.comments).filter(Boolean).slice(0, 20),
+      comments: list
+        .map((x) => x.comments)
+        .filter(Boolean)
+        .slice(0, 20),
     }))
   );
 
@@ -364,8 +373,7 @@ async function updatePlan(id, input) {
 
 async function copyWeekMenu(targetStartDate) {
   const copied = await repo.copyWeekMenu(targetStartDate);
-  if (!copied.length)
-    throw new AppError('No menu items found in the previous 7 days to copy', 404);
+  if (!copied.length) throw new AppError('No menu items found in the previous 7 days to copy', 404);
   return { copiedCount: copied.length, items: copied };
 }
 

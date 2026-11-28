@@ -127,11 +127,20 @@ With the demo running, check every role's configured API endpoints and lookups:
 node scripts/live-smoke.mjs
 ```
 
-Recorded verification: **64 automated tests**, **88 live HTTP checks**, backend/frontend ESLint and Vite production build passed. Browser interaction, responsive visual checks, a user study and the live group demonstration remain unverified.
+Recorded verification: **69 automated tests** across 5 Jest suites, **88 live HTTP checks**, Prettier formatting check, backend/frontend ESLint and Vite production build passed. Browser interaction, responsive visual checks, a user study and the live group demonstration remain unverified.
+
+## CI/CD pipeline
+
+Automated CI/CD runs via GitHub Actions in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) on every `push` and `pull_request` to `main` (and supports manual runs via `workflow_dispatch`):
+
+1. **`lint-and-build`:** Installs `backend` and `frontend` dependencies (`npm ci`), runs ESLint on both packages, checks Prettier formatting across source/test files, and builds the Vite production bundle.
+2. **`test-and-smoke`:** Spins up a `postgres:17-alpine` service container, creates separate development (`hostel_db`) and test (`hostel_db_test`) databases, runs `db:setup`, `db:setup:test` and `db:seed`, executes all Jest unit/integration tests, starts both servers, runs `node scripts/live-smoke.mjs`, and uploads `live-smoke-report` as a workflow artifact.
+3. **`cd-release-bundle`:** Runs after both CI jobs pass on pushes to `main`, assembling `frontend/dist/`, `backend/` and `database/` into a deployable `hosteldesk-release-<sha>` artifact.
 
 ## Project files
 
 ```text
+.github/       GitHub Actions CI/CD workflow
 backend/       Express API, database scripts and Jest/Supertest tests
 frontend/      React workspaces, forms, tables and CSS
 database/      PostgreSQL schema, migration and synthetic seed data
