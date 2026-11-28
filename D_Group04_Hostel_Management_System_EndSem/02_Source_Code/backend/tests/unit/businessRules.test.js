@@ -1,6 +1,11 @@
-const { calculateMessBill } = require('../../src/modules/mess/mess.service');
+const {
+  calculateMessBill,
+  analyzeFeedbackLocally,
+} = require('../../src/modules/mess/mess.service');
 const { validateLeaveDates, hasLeaveOverlap } = require('../../src/modules/leaves/leaves.service');
 const { validatePaymentAmount } = require('../../src/modules/fees/fees.service');
+const { getPagination } = require('../../src/utils/pagination');
+const { daysBetweenInclusive } = require('../../src/utils/date');
 
 describe('calculateMessBill', () => {
   test('charges all days in a full month', () => {
@@ -69,5 +74,35 @@ describe('payment rules', () => {
   test('rejects zero and overpayment', () => {
     expect(() => validatePaymentAmount(0, 0, 100)).toThrow('greater than zero');
     expect(() => validatePaymentAmount(71, 30, 100)).toThrow('exceeds');
+  });
+});
+describe('feedback insights analysis', () => {
+  test('classifies positive and needs-attention meals and extracts recurring keywords', () => {
+    const positive = analyzeFeedbackLocally([
+      { rating: 5, comments: 'Fresh fruit and tasty breakfast' },
+      { rating: 4, comments: 'Breakfast fruit was fresh' },
+    ]);
+    expect(positive.sentiment).toBe('Positive');
+    expect(positive.top_keywords).toContain('fresh');
+
+    const poor = analyzeFeedbackLocally([
+      { rating: 2, comments: 'Curry was too oily and cold' },
+      { rating: 2, comments: 'Roti was cold and bland' },
+    ]);
+    expect(poor.sentiment).toBe('Needs attention');
+    expect(poor.top_keywords).toContain('cold');
+  });
+});
+describe('pagination and date utilities', () => {
+  test('clamps page and limit safely and calculates offset', () => {
+    expect(getPagination({})).toEqual({ page: 1, limit: 20, offset: 0 });
+    expect(getPagination({ page: '3', limit: '50' })).toEqual({ page: 3, limit: 50, offset: 100 });
+    expect(getPagination({ page: '-2', limit: '500' })).toEqual({ page: 1, limit: 100, offset: 0 });
+  });
+  test('computes inclusive date spans and rejects reversed or missing dates', () => {
+    expect(daysBetweenInclusive('2026-03-01', '2026-03-05')).toBe(5);
+    expect(daysBetweenInclusive('2026-03-05', '2026-03-05')).toBe(1);
+    expect(daysBetweenInclusive('2026-03-06', '2026-03-05')).toBe(0);
+    expect(daysBetweenInclusive(null, '2026-03-05')).toBe(0);
   });
 });

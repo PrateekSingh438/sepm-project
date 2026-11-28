@@ -96,7 +96,21 @@ async function findMyRoom(user) {
     'SELECT a.*,r.room_number,r.floor,h.name AS hostel_name FROM room_allotments a JOIN students s ON s.id=a.student_id JOIN rooms r ON r.id=a.room_id JOIN hostels h ON h.id=r.hostel_id WHERE s.user_id=$1 AND a.status=$2',
     [user, 'ACTIVE']
   );
-  return rows[0] || null;
+  const allocation = rows[0];
+  if (!allocation) return null;
+  const mates = (
+    await db.query(
+      'SELECT u.name,s.department,s.year FROM room_allotments a JOIN students s ON s.id=a.student_id JOIN users u ON u.id=s.user_id WHERE a.room_id=$1 AND a.status=$2 AND s.user_id<>$3 ORDER BY u.name',
+      [allocation.room_id, 'ACTIVE', user]
+    )
+  ).rows;
+  return {
+    ...allocation,
+    roommates: mates,
+    roommates_summary: mates.length
+      ? mates.map((m) => `${m.name} (${m.department}, Year ${m.year})`).join(', ')
+      : 'None yet',
+  };
 }
 
 async function listChanges(query, studentId = null) {

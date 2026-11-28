@@ -1,3 +1,17 @@
+﻿b40737a | 2026-11-28 | pranjal_29092005 | Update Final_Project_Report.pdf with latest features, CI/CD, screenshots, and contributions
+02eb160 | 2026-11-28 | pranjal_29092005 | Add CI badge, Mermaid architecture/workflow diagrams, and screenshots to README
+15c1517 | 2026-11-28 | pranjal_29092005 | Expand Prateek Singh's backend engineering details in README contribution table
+d40750a | 2026-11-28 | pranjal_29092005 | Update contribution table with diagrams, workflow design, and CI/CD ownership
+59d53e3 | 2026-11-28 | pranjal_29092005 | Add GitHub Actions CI/CD pipeline, health/utility tests, and README CI docs
+ce5f646 | 2026-11-28 | pranjal_29092005 | Document detailed team contributions and verification ownership in README
+8001c72 | 2026-11-28 | pranjal_29092005 | Update README with new features, Gemini configuration, and latest test counts
+51f9cfe | 2026-11-28 | pranjal_29092005 | Add table filters, mess plans CRUD, weekly menu copy, leave cancel, and roommate view
+2021b72 | 2026-11-28 | pranjal_29092005 | Add AI-assisted mess feedback sentiment and insights summary
+6a3e812 | 2026-11-28 | pranjal_29092005 | Fix API latency, pagination totals, update guards, and table/form UX
+c3180fc | 2026-11-28 | Prateek Singh | Preserve submission binaries and include complete execution logs
+1fe59a8 | 2026-11-28 | Prateek Singh | Restore expanded end-semester submission and clarify required structure
+f46ccb5 | 2026-11-28 | Prateek Singh | Simplify repository layout and rewrite setup guide
+11ef64f | 2026-11-28 | Prateek Singh | Complete HostelDesk end-semester implementation and submission
 55b3e29 | 2026-10-19 | Prateek Singh | Fix API routes and update Apple-inspired theme
 a2b6552 | 2026-10-18 | Prateek Singh | Build hostel management system
 6b661c4 | 2026-10-18 | Prateek Singh | Update README.md

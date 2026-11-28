@@ -1,4 +1,4 @@
-﻿export default function FormField({ field, value, onChange, options }) {
+export default function FormField({ field, value, onChange, options }) {
   const shared = {
     name: field.name,
     required: field.required !== false,
@@ -41,7 +41,7 @@
           type={field.type || 'text'}
           min={field.min}
           max={field.max}
-          step={field.step || 'any'}
+          step={field.step || (field.type === 'number' ? '1' : undefined)}
           minLength={field.minLength}
           autoComplete={field.type === 'password' ? 'new-password' : undefined}
           placeholder={field.placeholder || ''}

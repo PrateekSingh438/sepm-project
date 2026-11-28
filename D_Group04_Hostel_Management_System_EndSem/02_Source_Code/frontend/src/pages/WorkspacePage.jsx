@@ -93,7 +93,12 @@ export default function WorkspacePage() {
     let active = true;
     const sources = [
       ...new Set(
-        [...page.fields, ...(page.filters || []), ...(page.actions || []).flatMap((a) => a.fields)]
+        [
+          ...page.fields,
+          ...(page.filters || []),
+          ...(page.actions || []).flatMap((a) => a.fields),
+          ...(page.headerActions || []).flatMap((a) => a.fields),
+        ]
           .map((f) => f.source)
           .filter((s) => s && s !== 'records' && s !== 'years')
       ),
@@ -112,6 +117,21 @@ export default function WorkspacePage() {
         let items = all;
         if (source === 'maintenance') items = items.filter((r) => r.role === 'MAINTENANCE');
         if (source === 'wardens') items = items.filter((r) => r.role === 'WARDEN');
+        if (source === 'vacantRooms' && user.role === 'STUDENT') {
+          const [meRes, roomRes] = await Promise.all([
+            client.get('/students/me').catch(() => null),
+            client.get('/allotments/me').catch(() => null),
+          ]);
+          const me = meRes?.data?.data,
+            currentRoomId = roomRes?.data?.data?.room_id;
+          if (me)
+            items = items.filter(
+              (r) =>
+                r.gender_type === me.gender &&
+                (!r.allowed_year || r.allowed_year === me.year) &&
+                r.id !== currentRoomId
+            );
+        }
         return [source, items];
       })
     )
@@ -124,7 +144,7 @@ export default function WorkspacePage() {
     return () => {
       active = false;
     };
-  }, [page, notice]);
+  }, [page, notice, user.role]);
   function options(f) {
     if (f.source === 'years')
       return Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: 'Year ' + (i + 1) }));
@@ -145,6 +165,14 @@ export default function WorkspacePage() {
               : [r.name, r.reg_no].filter(Boolean).join(' · '),
     }));
   }
+  function mapRowValues(action, row) {
+    const v = {};
+    if (row)
+      for (const f of action.fields)
+        v[f.name] =
+          f.name === 'id' ? row.id : f.boolean ? String(row[f.name]) : (row[f.name] ?? '');
+    return v;
+  }
   function openForm(action, row) {
     setForm(
       action || {
@@ -154,12 +182,7 @@ export default function WorkspacePage() {
         method: 'post',
       }
     );
-    const v = {};
-    if (row)
-      for (const f of action.fields)
-        v[f.name] =
-          f.name === 'id' ? row.id : f.boolean ? String(row[f.name]) : (row[f.name] ?? '');
-    setValues(v);
+    setValues(row ? mapRowValues(action, row) : {});
     setError('');
     setNotice('');
     window.setTimeout(
@@ -177,14 +200,25 @@ export default function WorkspacePage() {
       for (const f of form.fields) {
         const v = values[f.name];
         if (v === '' || v === undefined) {
-          if (f.required === false) continue;
+          if (f.required === false) {
+            if (f.nullable) body[f.name] = null;
+            continue;
+          }
         }
         body[f.name] = f.boolean ? v === 'true' : f.type === 'number' || f.numeric ? Number(v) : v;
       }
       const url = form.endpoint.replace(':id', body.id);
       delete body.id;
-      await client[form.method](url, body);
-      setNotice(form.method === 'post' ? 'Record saved.' : 'Changes saved.');
+      const { data: saved } = await client[form.method](url, body);
+      setNotice(
+        saved?.data?.copiedCount !== undefined
+          ? `${saved.data.copiedCount} menu items copied.`
+          : form.method === 'delete'
+            ? saved?.message || 'Record cancelled.'
+            : form.method === 'post'
+              ? 'Record saved.'
+              : 'Changes saved.'
+      );
       setForm(null);
       setValues({});
       await load();
@@ -271,6 +305,11 @@ export default function WorkspacePage() {
                     Export CSV
                   </Button>
                 )}
+                {(page.headerActions || []).map((a) => (
+                  <Button key={a.label} variant="secondary" onClick={() => openForm(a)}>
+                    {a.label}
+                  </Button>
+                ))}
                 {page.fields.length > 0 && (
                   <Button onClick={() => openForm(null)}>{page.submitLabel || 'Add record'}</Button>
                 )}
@@ -296,7 +335,17 @@ export default function WorkspacePage() {
                       field={f}
                       value={values[f.name] ?? ''}
                       options={options(f)}
-                      onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        if (f.name === 'id') {
+                          const picked = rows.find((r) => String(r.id) === String(nextVal));
+                          if (picked) {
+                            setValues(mapRowValues(form, picked));
+                            return;
+                          }
+                        }
+                        setValues((v) => ({ ...v, [f.name]: nextVal }));
+                      }}
                     />
                   ))}
                   <div className="form-actions">

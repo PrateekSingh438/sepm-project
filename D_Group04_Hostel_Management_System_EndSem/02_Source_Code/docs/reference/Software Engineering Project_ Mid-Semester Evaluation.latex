@@ -1,0 +1,317 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{quote}
+\textbf{Software Engineering Project:}
+
+\textbf{Mid-Semester Evaluation}
+
+\textbf{Total Marks:} 20\hspace{0pt}\\
+\textbf{Submission Mode:} Moodle\hspace{0pt}\\
+\textbf{Submission Type:} One submission per project group\hspace{0pt}\\
+\textbf{Deadline:}3/10/2026
+
+\textbf{1. Purpose of the Evaluation}
+
+The purpose of this mid-semester evaluation is to assess:
+
+●\hspace{0pt} Clarity of the selected problem and project scope\\
+●\hspace{0pt} Quality of requirements analysis\\
+●\hspace{0pt} Appropriateness of the proposed system design\\
+●\hspace{0pt} Current implementation progress\\
+●\hspace{0pt} Application of software-engineering practices\\
+●\hspace{0pt} Testing performed so far\\
+●\hspace{0pt} Individual contribution of each group member\\
+●\hspace{0pt} Ability of the group to demonstrate and explain its work
+
+The project does not need to be fully completed at this stage. However,
+every group must demonstrate meaningful progress and at least one
+working end-to-end feature.
+
+\textbf{2. Expected Project Progress}
+
+By the mid-semester evaluation, each group should have completed
+approximately 40--60\% of the project, including:
+
+1.\hspace{0pt} Clearly defined problem statement and objectives\\
+2.\hspace{0pt} Identified stakeholders and project scope\\
+3.\hspace{0pt} Functional and non-functional requirements\\
+4.\hspace{0pt} Prioritised requirements or product backlog\\
+5.\hspace{0pt} Use-case diagram or user stories\\
+6.\hspace{0pt} System architecture and database/data design\\
+7.\hspace{0pt} User-interface design or prototype\\
+8.\hspace{0pt} Initial implementation with at least one working
+end-to-end feature 9.\hspace{0pt} Unit or functional testing of
+implemented features\\
+10.\hspace{0pt}Project plan and contribution record for all members
+
+\textbf{3. Moodle Submission Requirements}
+
+Each group must upload one ZIP file containing the complete project
+package.
+
+\textbf{A. Mid-Semester Project Report}
+
+Submit the report in PDF format using the following structure:
+
+1.\hspace{0pt} Cover page\\
+○\hspace{0pt} Project title\\
+○\hspace{0pt} Group number\\
+○\hspace{0pt} Names and registration numbers of all members\\
+○\hspace{0pt} Course name and section\\
+○\hspace{0pt} Supervisor/instructor name\\
+2.\hspace{0pt} Problem statement and motivation\\
+3.\hspace{0pt} Project objectives\\
+4.\hspace{0pt} Scope of the project\\
+○\hspace{0pt} Features included\\
+○\hspace{0pt} Features excluded\\
+○\hspace{0pt} Assumptions and constraints\\
+5.\hspace{0pt} Stakeholder identification\\
+6.\hspace{0pt} Requirements specification\\
+○\hspace{0pt} Functional requirements\\
+○\hspace{0pt} Non-functional requirements\\
+○\hspace{0pt} Prioritisation of requirements\\
+7.\hspace{0pt} Requirements model\\
+○\hspace{0pt} Use-case diagram and descriptions, or\\
+○\hspace{0pt} User stories with acceptance criteria\\
+8.\hspace{0pt} System design\\
+○\hspace{0pt} Architecture diagram\\
+○\hspace{0pt} Module description\\
+○\hspace{0pt} Database schema, ER diagram or data model\\
+○\hspace{0pt} Important sequence, activity or class diagrams, where
+applicable 9.\hspace{0pt} Technology stack and justification\\
+10.\hspace{0pt}Implementation progress\\
+○\hspace{0pt} Features completed\\
+○\hspace{0pt} Features under development\\
+○\hspace{0pt} Screenshots of the working system\\
+○\hspace{0pt} Important implementation decisions\\
+11.\hspace{0pt}Testing performed\\
+○\hspace{0pt} Test-case table\\
+○\hspace{0pt} Inputs and expected results\\
+○\hspace{0pt} Actual results\\
+○\hspace{0pt} Pass/fail status
+
+○\hspace{0pt} Evidence or screenshots\\
+12.\hspace{0pt}Project-management status\\
+○\hspace{0pt} Original project plan\\
+○\hspace{0pt} Current progress\\
+○\hspace{0pt} Delayed or pending tasks\\
+○\hspace{0pt} Risks and mitigation plan\\
+13.\hspace{0pt}Individual contribution table\\
+14.\hspace{0pt}Challenges faced and solutions attempted\\
+15.\hspace{0pt}Work planned for the remaining semester\\
+16.\hspace{0pt}References
+
+\textbf{Suggested report length:} 10--15 pages, excluding appendices.
+
+\textbf{B. Source Code}
+
+Include the current source-code snapshot with:
+
+●\hspace{0pt} Proper folder organisation\\
+●\hspace{0pt} A meaningful README file\\
+●\hspace{0pt} Build and execution instructions\\
+●\hspace{0pt} Required dependencies\\
+●\hspace{0pt} Database setup instructions, if applicable\\
+●\hspace{0pt} Sample configuration file\\
+●\hspace{0pt} Sample input or test data\\
+●\hspace{0pt} Comments only where necessary\\
+●\hspace{0pt} No passwords, API keys or confidential credentials
+
+The submitted version should run using the instructions provided in the
+README.
+
+\textbf{C. Requirements and Design Artifacts}
+
+Include the editable or exported versions of:
+
+●\hspace{0pt} SRS or requirements document\\
+●\hspace{0pt} Use-case diagram or user stories\\
+●\hspace{0pt} Architecture diagram\\
+●\hspace{0pt} Database or data model\\
+●\hspace{0pt} Relevant UML diagrams\\
+●\hspace{0pt} UI wireframes or prototype\\
+●\hspace{0pt} Test cases
+
+These may be included in the report as well as separately in the
+appropriate folders.
+
+\textbf{D. Demonstration Video}
+
+Submit a \textbf{5--7 minute video} containing:
+
+1.\hspace{0pt} Project title and team introduction\\
+2.\hspace{0pt} Brief explanation of the problem\\
+3.\hspace{0pt} Overview of the proposed solution\\
+4.\hspace{0pt} Architecture or design explanation\\
+5.\hspace{0pt} Demonstration of the working features\\
+6.\hspace{0pt} Explanation of current limitations\\
+7.\hspace{0pt} Remaining work\\
+8.\hspace{0pt} A brief statement of each member's contribution
+
+The screen, system output and speaker's voice must be clear.
+
+If the video exceeds Moodle's upload limit, upload it to an
+institutionally permitted cloud-storage service and place an accessible
+view-only link in:
+
+●\hspace{0pt} The Moodle submission comment\\
+●\hspace{0pt} The project report\\
+●\hspace{0pt} A file named DEMO\_VIDEO\_LINK.txt
+
+The group must verify that the video link works without requesting
+access.
+
+\textbf{E. Contribution and Project-Management Evidence}
+
+Include:
+
+●\hspace{0pt} Task-allocation table\\
+●\hspace{0pt} Weekly progress record\\
+●\hspace{0pt} Meeting log\\
+●\hspace{0pt} Git commit history or equivalent evidence\\
+●\hspace{0pt} Individual contribution declaration signed or confirmed by
+all members
+
+\textbf{4. Recommended ZIP Structure}
+
+GroupNumber\_ProjectTitle\_MidSem.zip\\
+│\\
+├── 01\_Report/\\
+│ └── MidSem\_Project\_Report.pdf\\
+│\\
+├── 02\_Requirements/\\
+│ ├── SRS.pdf\\
+│ └── Use\_Cases\_or\_User\_Stories.pdf\\
+│\\
+├── 03\_Design/\\
+│ ├── Architecture\_Diagram.pdf
+
+│ ├── Database\_Design.pdf\\
+│ └── UML\_Diagrams.pdf\\
+│\\
+├── 04\_Source\_Code/\\
+│ ├── README.md\\
+│ ├── source\_files\\
+│ └── sample\_data\\
+│\\
+├── 05\_Testing/\\
+│ ├── Test\_Cases.pdf\\
+│ └── Test\_Evidence\\
+│\\
+├── 06\_Project\_Management/\\
+│ ├── Project\_Plan.pdf\\
+│ ├── Meeting\_Log.pdf\\
+│ └── Contribution\_Record.pdf\\
+│\\
+└── 07\_Demo/\\
+└── DEMO\_VIDEO\_LINK.txt
+
+\textbf{5. File-Naming Convention}
+
+Use the following naming format:
+
+Section\_GroupNumber\_ProjectTitle\_MidSem.zip
+
+Example: A\_Group05\_CampusNavigation\_MidSem.zip
+
+Avoid spaces, special symbols and excessively long filenames.
+
+\textbf{6. Academic Integrity and Use of AI Tools}
+
+All submitted work must be prepared by the group.
+
+If generative AI tools are used for code, documentation, diagrams,
+test-case generation or debugging, the group must include a short
+disclosure containing:
+
+●\hspace{0pt} Name of the tool\\
+●\hspace{0pt} Purpose for which it was used\\
+●\hspace{0pt} Nature of the generated content
+
+●\hspace{0pt} Verification or modification performed by the students
+
+Students remain responsible for the correctness, security and
+originality of all submitted material. Submitting copied work,
+fabricated progress, or code that group members cannot explain may
+result in marks being reduced or disciplinary action under institute
+rules.
+
+\textbf{7. Final Submission Checklist}
+
+Before uploading, verify that:
+
+●\hspace{0pt} The correct group and student details are present.
+
+●\hspace{0pt} The report is in PDF format.
+
+●\hspace{0pt} At least one end-to-end feature is working.
+
+●\hspace{0pt} Source code and README are included.
+
+●\hspace{0pt} Requirements and design diagrams are included.
+
+●\hspace{0pt} Test cases contain expected and actual results.
+
+●\hspace{0pt} The demonstration video or accessible link is included.
+●\hspace{0pt} Contribution and project-management evidence is included.
+●\hspace{0pt} AI-tool usage, if any, is disclosed.
+
+●\hspace{0pt} No passwords, API keys or sensitive information are
+present. ●\hspace{0pt} The ZIP file opens correctly.
+
+●\hspace{0pt} One group member has uploaded the final verified package.
+\end{quote}
+
+\end{document}

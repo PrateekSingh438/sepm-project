@@ -57,6 +57,22 @@ async function decide(id, status, user) {
   });
 }
 
+/** Cancels a pending leave request owned by the signed-in student. */
+
+async function cancel(id, userId) {
+  return withTransaction(async (c) => {
+    const leave = await repo.findOwnerForUpdate(c, id);
+    if (!leave) throw new AppError('Leave request not found', 404);
+    if (leave.user_id !== userId)
+      throw new AppError('You can only cancel your own leave request', 403);
+    if (leave.status !== 'PENDING')
+      throw new AppError('Only pending leave requests can be cancelled', 409);
+    const removed = await repo.remove(c, id);
+    await repo.audit(c, userId, id, 'LEAVE_CANCELLED');
+    return removed;
+  });
+}
+
 /** Returns approved outpasses that include today. */
 
 async function todayOutpasses() {
@@ -70,5 +86,6 @@ module.exports = {
   listMine,
   list,
   decide,
+  cancel,
   todayOutpasses,
 };

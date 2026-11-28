@@ -10,7 +10,30 @@ router.use(auth);
 
 router.get('/plans', wrap(c.plans));
 
+router.post(
+  '/plans',
+  allow('ADMIN', 'MESS_MANAGER'),
+  validate(s.createPlanSchema),
+  wrap(c.createPlan)
+);
+
+router.patch(
+  '/plans/:id',
+  allow('ADMIN', 'MESS_MANAGER'),
+  validate(s.updatePlanSchema),
+  wrap(c.updatePlan)
+);
+
+router.post(
+  '/menu/copy-week',
+  allow('MESS_MANAGER'),
+  validate(s.copyWeekSchema),
+  wrap(c.copyWeekMenu)
+);
+
 router.get('/attendance', allow('MESS_MANAGER'), wrap(c.attendanceList));
+
+router.get('/feedback/insights', allow('MESS_MANAGER', 'ADMIN'), wrap(c.feedbackInsights));
 
 router.get('/feedback', allow('STUDENT', 'MESS_MANAGER'), wrap(c.feedbackList));
 

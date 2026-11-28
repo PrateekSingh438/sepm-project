@@ -32,7 +32,11 @@ async function listMine(sid, query) {
     'SELECT * FROM leave_requests WHERE student_id=$1 ORDER BY created_at DESC LIMIT $2 OFFSET $3',
     [sid, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM leave_requests WHERE student_id=$1',
+    [sid]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function list(query) {
@@ -42,7 +46,11 @@ async function list(query) {
     'SELECT l.*,s.reg_no,u.name AS student_name FROM leave_requests l JOIN students s ON s.id=l.student_id JOIN users u ON u.id=s.user_id WHERE ($1::text IS NULL OR l.status=$1) ORDER BY l.created_at DESC LIMIT $2 OFFSET $3',
     [status, limit, offset]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM leave_requests WHERE ($1::text IS NULL OR status=$1)',
+    [status]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 async function findPending(c, id) {
@@ -58,10 +66,23 @@ async function decide(c, id, status, user) {
   return rows[0];
 }
 
-async function audit(c, user, id) {
+async function findOwnerForUpdate(c, id) {
+  const { rows } = await c.query(
+    'SELECT l.*,s.user_id FROM leave_requests l JOIN students s ON s.id=l.student_id WHERE l.id=$1 FOR UPDATE OF l',
+    [id]
+  );
+  return rows[0];
+}
+
+async function remove(c, id) {
+  const { rows } = await c.query('DELETE FROM leave_requests WHERE id=$1 RETURNING *', [id]);
+  return rows[0];
+}
+
+async function audit(c, user, id, action = 'LEAVE_DECIDED') {
   await c.query('INSERT INTO audit_logs(user_id,action,entity,entity_id) VALUES($1,$2,$3,$4)', [
     user,
-    'LEAVE_DECIDED',
+    action,
     'leave_requests',
     id,
   ]);
@@ -83,6 +104,8 @@ module.exports = {
   listMine,
   list,
   findPending,
+  findOwnerForUpdate,
+  remove,
   decide,
   audit,
   todayOutpasses,

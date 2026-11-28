@@ -9,7 +9,10 @@ async function create(req, res) {
 }
 
 async function update(req, res) {
-  res.json({ success: true, data: await service.updateUser(Number(req.params.id), req.body) });
+  res.json({
+    success: true,
+    data: await service.updateUser(Number(req.params.id), req.body, req.user.id),
+  });
 }
 
 async function list(req, res) {

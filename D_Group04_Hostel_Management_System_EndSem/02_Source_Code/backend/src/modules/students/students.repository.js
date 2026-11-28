@@ -27,13 +27,21 @@ async function create(client, input, passwordHash) {
 
 async function list(query) {
   const { page, limit, offset } = getPagination(query);
+  const q = query.q?.trim() ? `%${query.q.trim()}%` : null;
+  const department = query.department?.trim() ? `%${query.department.trim()}%` : null;
+  const parsedYear = Number(query.year);
+  const year =
+    Number.isInteger(parsedYear) && parsedYear >= 1 && parsedYear <= 10 ? parsedYear : null;
 
   const result = await db.query(
-    'SELECT s.*,u.name,u.email,u.phone FROM students s JOIN users u ON u.id=s.user_id ORDER BY s.id LIMIT $1 OFFSET $2',
-    [limit, offset]
+    'SELECT s.*,u.name,u.email,u.phone FROM students s JOIN users u ON u.id=s.user_id WHERE ($3::text IS NULL OR u.name ILIKE $3 OR s.reg_no ILIKE $3 OR s.department ILIKE $3) AND ($4::text IS NULL OR s.department ILIKE $4) AND ($5::int IS NULL OR s.year=$5) ORDER BY s.id LIMIT $1 OFFSET $2',
+    [limit, offset, q, department, year]
   );
 
-  const count = await db.query('SELECT COUNT(*)::int AS total FROM students');
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM students s JOIN users u ON u.id=s.user_id WHERE ($1::text IS NULL OR u.name ILIKE $1 OR s.reg_no ILIKE $1 OR s.department ILIKE $1) AND ($2::text IS NULL OR s.department ILIKE $2) AND ($3::int IS NULL OR s.year=$3)',
+    [q, department, year]
+  );
 
   return { items: result.rows, page, limit, total: count.rows[0].total };
 }
@@ -58,8 +66,8 @@ async function update(client, id, input) {
       409
     );
   await client.query(
-    'UPDATE users SET name=COALESCE($1,name),phone=COALESCE($2,phone) WHERE id=(SELECT user_id FROM students WHERE id=$3)',
-    [input.name ?? null, input.phone ?? null, id]
+    'UPDATE users SET name=COALESCE($1,name),phone=CASE WHEN $2::boolean THEN $3 ELSE phone END WHERE id=(SELECT user_id FROM students WHERE id=$4)',
+    [input.name ?? null, input.phone !== undefined, input.phone || null, id]
   );
   const { rows } = await client.query(
     'UPDATE students SET department=$1,year=$2,guardian_name=$3,guardian_phone=$4,address=$5 WHERE id=$6 RETURNING *',

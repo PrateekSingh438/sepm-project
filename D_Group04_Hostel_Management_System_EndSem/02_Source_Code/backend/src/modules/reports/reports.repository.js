@@ -198,11 +198,19 @@ async function summary(user) {
 async function auditLog(query) {
   const { getPagination } = require('../../utils/pagination');
   const { page, limit, offset } = getPagination(query);
+  const entity = query.entity?.trim() || null;
+  const action = query.action?.trim() || null;
+  const from = query.from?.trim() || null;
+  const to = query.to?.trim() || null;
   const { rows } = await db.query(
-    'SELECT a.*,u.name AS performed_by FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.created_at DESC LIMIT $1 OFFSET $2',
-    [limit, offset]
+    'SELECT a.*,u.name AS performed_by FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE ($3::text IS NULL OR a.entity=$3) AND ($4::text IS NULL OR a.action=$4) AND ($5::date IS NULL OR a.created_at::date>=$5::date) AND ($6::date IS NULL OR a.created_at::date<=$6::date) ORDER BY a.created_at DESC LIMIT $1 OFFSET $2',
+    [limit, offset, entity, action, from, to]
   );
-  return { items: rows, page, limit };
+  const count = await db.query(
+    'SELECT COUNT(*)::int AS total FROM audit_logs a WHERE ($1::text IS NULL OR a.entity=$1) AND ($2::text IS NULL OR a.action=$2) AND ($3::date IS NULL OR a.created_at::date>=$3::date) AND ($4::date IS NULL OR a.created_at::date<=$4::date)',
+    [entity, action, from, to]
+  );
+  return { items: rows, page, limit, total: count.rows[0].total };
 }
 
 module.exports.summary = summary;

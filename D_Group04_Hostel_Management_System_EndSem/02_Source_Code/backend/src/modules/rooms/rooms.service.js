@@ -32,6 +32,11 @@ async function listRooms(query) {
 async function updateRoom(id, input) {
   const current = await repo.findRoom(id);
   if (!current) throw new AppError('Room not found', 404);
+  if (current.current_occupancy > 0 && input.status !== 'AVAILABLE')
+    throw new AppError(
+      'Vacate current occupants before closing or marking a room for maintenance',
+      409
+    );
   await validateLayout(current.hostel_id, input.floor, input.allowed_year, id);
   const room = await repo.updateRoom(id, input);
   if (!room) throw new AppError('Room not found or capacity is below current occupancy', 409);
