@@ -1,5 +1,7 @@
 # HostelDesk
 
+[![HostelDesk CI/CD](https://github.com/PrateekSingh438/sepm-project/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/PrateekSingh438/sepm-project/actions/workflows/ci-cd.yml)
+
 A hostel management application for rooms, mess services, fees, leave, visitors and maintenance. Built with React, Express and PostgreSQL.
 
 **Group 4 · Section D** · Instructor: Dr. Satarupa Chakrabarti
@@ -7,10 +9,51 @@ A hostel management application for rooms, mess services, fees, leave, visitors 
 | Member | Reg. No. | Development & Engineering Contributions | Verification & Quality Ownership |
 |---|---|---|---|
 | **Prateek Singh** *(Team Lead)* | 20243213 | Led project planning, team coordination, and milestone integration; engineered the Express REST API and core backend modules (`auth`, `users`, `students`, `rooms`, `allotments`, `mess`, `fees`, `leaves`, `complaints`, `visitors`, `notices`, `reports`); implemented JWT authentication, bcrypt password hashing, role-based authorization middleware (`auth.js`, `authorize.js`), Zod request validation (`validate.js`), centralized PostgreSQL error mapping (`errorHandler.js`), and concurrency-safe transactional workflows (`withTransaction`, row locking, mess billing rebates, and audit logging); integrated reviewed fixes and release packaging across the codebase. | Final integration review; updated final test records, SRS/design appendices, and requirements traceability (`D_Group04_Hostel_Management_System_EndSem/`). |
-| **Pranjal Gupta** | 20243211 | Designed overall system architecture, UML/ER diagrams, and end-to-end operational workflows; designed the normalized PostgreSQL schema/indexes (`database/schema.sql`, `database/migrations/`); fine-tuned backend queries, pagination totals, and search/status/date filters; implemented AI-assisted Mess Feedback Sentiment & Insights (`mess.service.js` with Gemini + local fallback), Mess Plan CRUD / weekly menu copy, and GitHub Actions CI/CD pipeline (`.github/workflows/ci-cd.yml`). | **Performance verification:** API response-time benchmarking (`scripts/live-smoke.mjs`), Windows IPv4 loopback latency fix (`client.js`), indexed query/pagination profiling, and CI pipeline build/artifact timing. |
+| **Pranjal Gupta** | 20243211 | Designed the layered `Controller → Service → Repository` architecture, UML/ER diagrams, and state workflows; authored the PostgreSQL schema, partial unique indexes, `FOR UPDATE` locking, and timezone-safe `DATE` config (`db.js`, `schema.sql`); fine-tuned backend queries, pagination totals, table filters, human-readable joins, and safety guards; implemented hybrid AI Mess Feedback Insights (`gemini-3.5-flash-lite` + local fallback), Mess Plan/weekly menu features, and the 3-stage GitHub Actions CI/CD pipeline (`.github/workflows/ci-cd.yml`). | **Performance verification:** API latency benchmarking (`scripts/live-smoke.mjs`), Windows `client.js` IPv4 loopback fix (~2.1s → ~15ms), and query/CI timing checks. |
 | **Neeraj Singh** | 20243179 | Built the React + Vite frontend workspace (`frontend/src/`), role-specific dashboards, reusable data tables, dynamic forms, notice unread tracking, header actions, and CSV export UI. | **Security & privacy review:** RBAC route isolation, student self-only data checks, admin self-deactivation guard, occupied-room protection, and CSV formula-injection neutralization. |
 | **Neeraj Sharma** | 20243178 | Authored the SRS, system documentation, usage guide, demonstration walkthrough (`docs/`), and README CI/feature docs; assisted in backend/frontend refinements including student roommate view, pending-leave cancellation, and filter UI controls. | **Usability & accessibility review:** form field validation (`step`, required indicators), human-readable table labels instead of raw IDs, status badges, and clear error/confirmation messaging. |
 | **Nandgaonkar Sumedh Sandeep** | 20243173 | Built and maintained the Jest + Supertest automated test suite (69 unit/integration tests across `backend/tests/` including health/routing/validation checks), 88-check live HTTP smoke verification (`scripts/live-smoke.mjs`), and formal test cases/evidence. | **Compatibility & recovery verification:** Windows demo launcher (`scripts/demo.mjs`), GitHub Actions PostgreSQL CI verification, clean install verification, transaction rollback testing on conflicts, and idempotent schema/seed checks. |
+
+## Screenshots
+
+| Admin Overview | Warden Overview |
+|---|---|
+| ![Admin Overview](docs/screenshots/admin-overview.png) | ![Warden Overview](docs/screenshots/warden-overview.png) |
+| **Student Overview** | **Mess Manager Overview** |
+| ![Student Overview](docs/screenshots/student-overview.png) | ![Mess Manager Overview](docs/screenshots/mess-overview.png) |
+
+## Architecture & core workflows
+
+### System architecture
+
+```mermaid
+flowchart LR
+  UI["React + Vite SPA (6 Role Workspaces)"] -->|Axios + JWT| API["Express API Router"]
+  API --> MW["auth.js / authorize.js / validate.js (Zod)"]
+  MW --> CTRL["Domain Controllers (12 Modules)"]
+  CTRL --> SVC["Services (Transactions & Business Rules)"]
+  SVC --> REPO["Repositories (Parameterized SQL)"]
+  REPO --> DB["PostgreSQL 18 (Row Locking & Audit Logs)"]
+  SVC -->|Optional GEMINI_API_KEY| AI["Gemini 3.5 Flash Lite (with Local Fallback)"]
+```
+
+### Mess billing & complaint lifecycles
+
+```mermaid
+flowchart TD
+  subgraph mb["Mess Billing & Settlement"]
+    E["mess_enrolments (Active/Ended)"] --> CALC["Billable Days = Enrolled - Approved Leave"]
+    L["leave_requests (APPROVED)"] --> CALC
+    CALC --> BILL["mess_bills (UNPAID)"]
+    BILL --> FEE["fees (Linked mess_bill_id)"]
+    FEE -->|Full/Partial payments| PAY["payments -> Marks Fee & Bill PAID"]
+  end
+
+  subgraph mc["Maintenance Complaints"]
+    OPEN["OPEN (Student Report + Room)"] -->|Warden Assigns| PROG["IN_PROGRESS (Assigned Maintenance)"]
+    PROG -->|Maintenance Resolves| RES["RESOLVED"]
+  end
+```
 
 ## Run the demo
 
