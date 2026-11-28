@@ -4,13 +4,13 @@ A hostel management application for rooms, mess services, fees, leave, visitors 
 
 **Group 4 · Section D** · Instructor: Dr. Satarupa Chakrabarti
 
-| Member | Registration number |
-|---|---|
-| Prateek Singh | 20243213 |
-| Pranjal Gupta | 20243211 |
-| Neeraj Singh | 20243179 |
-| Neeraj Sharma | 20243178 |
-| Nandgaonkar Sumedh Sandeep | 20243173 |
+| Member | Reg. No. | Development & Engineering Contributions | Verification & Quality Ownership |
+|---|---|---|---|
+| **Prateek Singh** *(Team Lead)* | 20243213 | Managed team coordination and milestones; developed core Express backend modules, authentication/RBAC middleware, and transactional workflows (`allotments`, `fees`, `leaves`, `mess`); integrated reviewed fixes across the codebase. | Final integration review; updated final test records, SRS/design appendices, and requirements traceability (`D_Group04_Hostel_Management_System_EndSem/`). |
+| **Pranjal Gupta** | 20243211 | Designed overall system architecture and normalized PostgreSQL schema/indexes (`database/schema.sql`, `database/migrations/`); fine-tuned backend queries, pagination totals, and API filters; implemented AI-assisted Mess Feedback Sentiment & Insights (`mess.service.js` with Gemini + local fallback) and Mess Plan / weekly menu features. | **Performance verification:** API response-time benchmarking (`scripts/live-smoke.mjs`), Windows IPv4 loopback latency fix (`client.js`), and indexed query/pagination profiling. |
+| **Neeraj Singh** | 20243179 | Built the React + Vite frontend workspace (`frontend/src/`), role-specific dashboards, reusable data tables, dynamic forms, notice unread tracking, and CSV export UI. | **Security & privacy review:** RBAC route isolation, student self-only data checks, admin self-deactivation guard, occupied-room protection, and CSV formula-injection neutralization. |
+| **Neeraj Sharma** | 20243178 | Authored the SRS, system documentation, usage guide, and demonstration walkthrough (`docs/`); assisted in backend/frontend refinements including student roommate view, leave cancellation, and filter UI controls. | **Usability & accessibility review:** form field validation (`step`, required indicators), human-readable table labels instead of raw IDs, status badges, and clear error/confirmation messaging. |
+| **Nandgaonkar Sumedh Sandeep** | 20243173 | Built and maintained the Jest + Supertest automated test suite (`backend/tests/unit/`, `backend/tests/integration/`), live HTTP smoke verification (`scripts/live-smoke.mjs`), and formal test cases/evidence. | **Compatibility & recovery verification:** Windows demo launcher (`scripts/demo.mjs`), clean install verification, database transaction rollback testing on concurrency/conflicts, and idempotent schema/seed checks. |
 
 ## Run the demo
 
