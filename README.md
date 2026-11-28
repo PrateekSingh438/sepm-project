@@ -53,12 +53,12 @@ Additional student accounts: `dev@hostel.test`, `mina@hostel.test`, `ravi@hostel
 
 ## What each role can do
 
-- **Administrator:** manage staff and residents, hostels, rooms, allocations, fees, payments, reports and audit records.
-- **Warden:** allot/vacate rooms, review room changes and leave, assign complaints and publish notices.
-- **Student:** view personal records, request room changes/leave, enrol in mess, view bills, report issues and rate meals.
-- **Mess manager:** maintain menus/enrolments, record attendance, generate bills and review feedback.
-- **Security:** record visitor entry/exit and check approved outpasses.
-- **Maintenance:** view assigned repairs and mark them resolved.
+- **Administrator:** manage staff and residents, hostels, rooms, allocations, mess plans, fees, payments, reports and filtered audit records.
+- **Warden:** allot/vacate rooms, review room changes and leave, assign/filter complaints and publish notices.
+- **Student:** view personal records and current roommates, request room changes/leave, cancel pending leave requests, enrol in mess, view bills/fees, report issues and rate meals.
+- **Mess manager:** maintain menus (including copying the prior week's menu), manage mess plans/enrolments, record attendance, generate bills and review feedback and AI-assisted feedback insights.
+- **Security:** record and filter visitor entry/exit and check approved outpasses.
+- **Maintenance:** view assigned repairs with room details, filter by status/category and mark them resolved.
 
 See the [usage guide](docs/Usage_Guide.md) and [demonstration walkthrough](docs/Demo_Walkthrough.md).
 
@@ -90,6 +90,9 @@ DATABASE_URL=postgres://USER:PASSWORD@127.0.0.1:5432/hostel_db
 DATABASE_URL_TEST=postgres://USER:PASSWORD@127.0.0.1:5432/hostel_db_test
 JWT_SECRET=replace_with_a_long_random_secret
 JWT_EXPIRES_IN=8h
+# Optional: enables Gemini summaries on /api/mess/feedback/insights (falls back to local analysis if omitted)
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Configuration loads from `backend/.env.local`, then `backend/.env`; existing environment variables take priority. Rename/remove the demo `.env.local` when switching to another database.
@@ -124,7 +127,7 @@ With the demo running, check every role's configured API endpoints and lookups:
 node scripts/live-smoke.mjs
 ```
 
-Recorded verification: **57 automated tests**, **85 live HTTP checks**, lint, formatting, production build and an independent clean installation passed. Both dependency audits reported zero known vulnerabilities when checked. Browser interaction, responsive visual checks, a user study and the live group demonstration remain unverified.
+Recorded verification: **64 automated tests**, **88 live HTTP checks**, backend/frontend ESLint and Vite production build passed. Browser interaction, responsive visual checks, a user study and the live group demonstration remain unverified.
 
 ## Project files
 
@@ -142,9 +145,9 @@ Historical course instructions and the original SRS are retained in `docs/refere
 
 ## Operating rules and limits
 
-Room allocation enforces capacity, hostel gender and optional academic-year reservation. Registration is managed by staff. Room changes use vacant beds; swaps and waiting lists are outside this release.
+Room allocation enforces capacity, hostel gender and optional academic-year reservation, and `My room` displays current roommates. Registration is managed by staff. Room changes use vacant beds; swaps and waiting lists are outside this release. Students can cancel their own `PENDING` leave requests before a warden decision.
 
-Mess bills charge enrolled calendar days minus approved leave, multiplied by the plan rate, plus extras. Attendance supports meal-count reports. Multiple enrolment periods are summed, and paying the linked fee settles its bill. Past plan/leave changes do not automatically adjust an issued bill.
+Mess bills charge enrolled calendar days minus approved leave, multiplied by the plan rate, plus extras. Attendance supports meal-count reports. Multiple enrolment periods are summed, and paying the linked fee settles its bill. Past plan/leave changes do not automatically adjust an issued bill. Feedback insights analyze ratings and comments locally by default and optionally use Gemini when `GEMINI_API_KEY` is configured.
 
 Payments record externally collected money. Notices are in-app, with a browser-local unread indicator. No payment gateway, email/SMS delivery, biometric/RFID, mobile app or ERP integration is included.
 
