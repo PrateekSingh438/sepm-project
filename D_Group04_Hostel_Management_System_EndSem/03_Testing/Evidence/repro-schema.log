@@ -1,0 +1,5 @@
+
+> hostel-management-backend@1.0.0 db:setup
+> node scripts/setup-db.js
+
+Schema initialised

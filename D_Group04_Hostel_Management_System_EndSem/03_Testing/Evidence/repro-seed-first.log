@@ -1,0 +1,5 @@
+
+> hostel-management-backend@1.0.0 db:seed
+> node scripts/seed.js
+
+Synthetic development data ready (existing fixtures preserved).
