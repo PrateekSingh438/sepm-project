@@ -207,6 +207,149 @@ async function submitFeedback(user, input) {
   return repo.createFeedback(user, input.mealType, input.rating, input.comments, input.date);
 }
 
+const STOP_WORDS = new Set([
+  'the',
+  'and',
+  'for',
+  'with',
+  'please',
+  'more',
+  'very',
+  'this',
+  'that',
+  'was',
+  'are',
+  'food',
+  'meal',
+  'synthetic',
+  'feedback',
+]);
+const POSITIVE_WORDS = new Set([
+  'good',
+  'great',
+  'fresh',
+  'tasty',
+  'nice',
+  'clean',
+  'loved',
+  'better',
+  'excellent',
+]);
+const NEGATIVE_WORDS = new Set([
+  'cold',
+  'oily',
+  'salty',
+  'late',
+  'stale',
+  'less',
+  'bad',
+  'poor',
+  'bland',
+  'raw',
+  'spicy',
+]);
+
+/** Extracts local sentiment and top recurring keywords from meal feedback rows. */
+
+function analyzeFeedbackLocally(items) {
+  const counts = new Map();
+  let pos = 0,
+    neg = 0;
+
+  for (const r of items) {
+    const words = String(r.comments || '').toLowerCase().match(/[a-z]{3,}/g) || [];
+    for (const w of words) {
+      if (POSITIVE_WORDS.has(w)) pos++;
+      if (NEGATIVE_WORDS.has(w)) neg++;
+      if (!STOP_WORDS.has(w)) counts.set(w, (counts.get(w) || 0) + 1);
+    }
+  }
+
+  const avg = items.reduce((s, r) => s + Number(r.rating), 0) / items.length;
+  const sentiment =
+    avg >= 4 && neg <= pos ? 'Positive' : avg < 3 || neg > pos + 1 ? 'Needs attention' : 'Mixed';
+
+  const topKeywords = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([word]) => word);
+
+  const recentComments = items.map((r) => r.comments).filter(Boolean).slice(0, 2);
+
+  return {
+    sentiment,
+    top_keywords: topKeywords.join(', ') || 'No comments yet',
+    summary: recentComments.join(' | ') || 'Ratings only',
+  };
+}
+
+/** Optionally summarizes meal feedback with Gemini when GEMINI_API_KEY is configured. */
+
+async function summarizeWithGemini(grouped) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || !grouped.length || typeof globalThis.fetch !== 'function') return null;
+
+  const prompt =
+    'Summarize hostel mess feedback per meal as a JSON array of objects with keys ' +
+    'meal_type, sentiment (Positive, Mixed, or Needs attention), and summary (under 15 words). ' +
+    'Data: ' +
+    JSON.stringify(grouped);
+
+  try {
+    const res = await globalThis.fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: globalThis.AbortSignal?.timeout(5000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' },
+        }),
+      }
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Aggregates recent meal ratings, sentiment, keywords, and optional AI summaries. */
+
+async function feedbackInsights(days = 30) {
+  const rows = await repo.feedbackForInsights(days);
+  const meals = ['BREAKFAST', 'LUNCH', 'DINNER'];
+  const byMeal = meals
+    .map((meal) => [meal, rows.filter((r) => r.meal_type === meal)])
+    .filter(([, list]) => list.length > 0);
+
+  const aiRows = await summarizeWithGemini(
+    byMeal.map(([meal, list]) => ({
+      meal_type: meal,
+      ratings: list.map((x) => Number(x.rating)),
+      comments: list.map((x) => x.comments).filter(Boolean).slice(0, 20),
+    }))
+  );
+
+  return byMeal.map(([meal, list]) => {
+    const local = analyzeFeedbackLocally(list);
+    const ai = Array.isArray(aiRows) ? aiRows.find((x) => x?.meal_type === meal) : null;
+    const avg = Number((list.reduce((s, r) => s + Number(r.rating), 0) / list.length).toFixed(2));
+    return {
+      id: meal,
+      meal_type: meal,
+      responses: list.length,
+      avg_rating: avg,
+      sentiment: ai?.sentiment || local.sentiment,
+      top_keywords: local.top_keywords,
+      summary: ai?.summary || local.summary,
+    };
+  });
+}
+
 module.exports = {
   calculateMessBill,
   saveMenu,
@@ -218,6 +361,8 @@ module.exports = {
   generateBill,
   listBills,
   submitFeedback,
+  analyzeFeedbackLocally,
+  feedbackInsights,
 };
 
 module.exports.listPlans = () => repo.listPlans();

@@ -69,6 +69,13 @@ async function feedbackList(req, res) {
   res.json({ success: true, data: await s.listFeedback(req.user, req.query) });
 }
 
+async function feedbackInsights(req, res) {
+  const raw = Number(req.query.days);
+  const days = Number.isFinite(raw) ? Math.min(Math.max(Math.trunc(raw), 1), 365) : 30;
+  res.json({ success: true, data: await s.feedbackInsights(days) });
+}
+
 module.exports.plans = plans;
 module.exports.attendanceList = attendanceList;
 module.exports.feedbackList = feedbackList;
+module.exports.feedbackInsights = feedbackInsights;

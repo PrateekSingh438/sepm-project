@@ -1,4 +1,4 @@
-﻿const request = require('supertest');
+const request = require('supertest');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const app = require('../../src/app');
@@ -614,6 +614,15 @@ describe('mess, leave, billing and payments', () => {
     expect((await call('STUDENT', 'post', '/mess/feedback', { ...input, rating: 6 })).status).toBe(
       400
     );
+  });
+  test('FB02 feedback insights aggregates meal sentiment for managers and blocks students', async () => {
+    const manager = await call('MESS_MANAGER', 'get', '/mess/feedback/insights');
+    expect(manager.status).toBe(200);
+    const dinner = manager.body.data.find((x) => x.meal_type === 'DINNER');
+    expect(dinner).toBeTruthy();
+    expect(dinner.responses).toBeGreaterThanOrEqual(1);
+    expect(dinner.top_keywords).toContain('fruit');
+    expect((await call('STUDENT', 'get', '/mess/feedback/insights')).status).toBe(403);
   });
 });
 describe('service operations and reports', () => {

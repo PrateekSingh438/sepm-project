@@ -218,9 +218,18 @@ async function listFeedback(user, query) {
   return { items: rows, page, limit, total: count.rows[0].total };
 }
 
+async function feedbackForInsights(days = 30) {
+  const { rows } = await db.query(
+    "SELECT meal_type, rating, comments, feedback_date FROM mess_feedback WHERE feedback_date >= CURRENT_DATE - ($1::int * INTERVAL '1 day') ORDER BY feedback_date DESC",
+    [days]
+  );
+  return rows;
+}
+
 module.exports.listPlans = listPlans;
 module.exports.listAttendance = listAttendance;
 module.exports.listFeedback = listFeedback;
+module.exports.feedbackForInsights = feedbackForInsights;
 
 module.exports.lockStudent = async (c, id) =>
   (await c.query('SELECT id FROM students WHERE id=$1 FOR UPDATE', [id])).rowCount;

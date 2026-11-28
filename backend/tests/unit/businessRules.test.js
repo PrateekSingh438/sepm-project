@@ -1,4 +1,7 @@
-const { calculateMessBill } = require('../../src/modules/mess/mess.service');
+const {
+  calculateMessBill,
+  analyzeFeedbackLocally,
+} = require('../../src/modules/mess/mess.service');
 const { validateLeaveDates, hasLeaveOverlap } = require('../../src/modules/leaves/leaves.service');
 const { validatePaymentAmount } = require('../../src/modules/fees/fees.service');
 
@@ -69,5 +72,22 @@ describe('payment rules', () => {
   test('rejects zero and overpayment', () => {
     expect(() => validatePaymentAmount(0, 0, 100)).toThrow('greater than zero');
     expect(() => validatePaymentAmount(71, 30, 100)).toThrow('exceeds');
+  });
+});
+describe('feedback insights analysis', () => {
+  test('classifies positive and needs-attention meals and extracts recurring keywords', () => {
+    const positive = analyzeFeedbackLocally([
+      { rating: 5, comments: 'Fresh fruit and tasty breakfast' },
+      { rating: 4, comments: 'Breakfast fruit was fresh' },
+    ]);
+    expect(positive.sentiment).toBe('Positive');
+    expect(positive.top_keywords).toContain('fresh');
+
+    const poor = analyzeFeedbackLocally([
+      { rating: 2, comments: 'Curry was too oily and cold' },
+      { rating: 2, comments: 'Roti was cold and bland' },
+    ]);
+    expect(poor.sentiment).toBe('Needs attention');
+    expect(poor.top_keywords).toContain('cold');
   });
 });

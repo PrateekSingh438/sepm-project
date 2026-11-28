@@ -551,6 +551,15 @@ export const rolePages = {
       ['student_name', 'reg_no', 'meal_type', 'rating', 'comments', 'feedback_date'],
       { description: 'Student suggestions and meal ratings.' }
     ),
+    page(
+      'Feedback insights',
+      '/mess/feedback/insights',
+      ['meal_type', 'responses', 'avg_rating', 'sentiment', 'top_keywords', 'summary'],
+      {
+        description: 'Sentiment and recurring themes across recent meal ratings.',
+        export: true,
+      }
+    ),
     noticePage(),
   ],
   SECURITY: [

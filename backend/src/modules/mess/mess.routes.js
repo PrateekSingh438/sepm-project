@@ -12,6 +12,8 @@ router.get('/plans', wrap(c.plans));
 
 router.get('/attendance', allow('MESS_MANAGER'), wrap(c.attendanceList));
 
+router.get('/feedback/insights', allow('MESS_MANAGER', 'ADMIN'), wrap(c.feedbackInsights));
+
 router.get('/feedback', allow('STUDENT', 'MESS_MANAGER'), wrap(c.feedbackList));
 
 router.post('/menu', allow('MESS_MANAGER'), validate(s.menuSchema), wrap(c.saveMenu));
