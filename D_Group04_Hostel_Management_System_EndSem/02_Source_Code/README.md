@@ -6,13 +6,15 @@ A hostel management application for rooms, mess services, fees, leave, visitors 
 
 **Group 4 · Section D** · Instructor: Dr. Satarupa Chakrabarti
 
-| Member | Reg. No. | Development & Engineering Contributions | Verification & Quality Ownership |
+| Member | Registration | Recorded contribution | Commit evidence |
 |---|---|---|---|
-| **Prateek Singh** *(Team Lead)* | 20243213 | Led project planning, team coordination, and milestone integration; engineered the Express REST API and core backend modules (`auth`, `users`, `students`, `rooms`, `allotments`, `mess`, `fees`, `leaves`, `complaints`, `visitors`, `notices`, `reports`); implemented JWT authentication, bcrypt password hashing, role-based authorization middleware (`auth.js`, `authorize.js`), Zod request validation (`validate.js`), centralized PostgreSQL error mapping (`errorHandler.js`), and concurrency-safe transactional workflows (`withTransaction`, row locking, mess billing rebates, and audit logging); integrated reviewed fixes and release packaging across the codebase. | Final integration review; updated final test records, SRS/design appendices, and requirements traceability (`D_Group04_Hostel_Management_System_EndSem/`). |
-| **Pranjal Gupta** | 20243211 | Designed the layered `Controller → Service → Repository` architecture, UML/ER diagrams, and state workflows; authored the PostgreSQL schema, partial unique indexes, `FOR UPDATE` locking, and timezone-safe `DATE` config (`db.js`, `schema.sql`); fine-tuned backend queries, pagination totals, table filters, human-readable joins, and safety guards; implemented hybrid AI Mess Feedback Insights (`gemini-3.5-flash-lite` + local fallback), Mess Plan/weekly menu features, and the 3-stage GitHub Actions CI/CD pipeline (`.github/workflows/ci-cd.yml`). | **Performance verification:** API latency benchmarking (`scripts/live-smoke.mjs`), Windows `client.js` IPv4 loopback fix (~2.1s → ~15ms), and query/CI timing checks. |
-| **Neeraj Singh** | 20243179 | Built the React + Vite frontend workspace (`frontend/src/`), role-specific dashboards, reusable data tables, dynamic forms, notice unread tracking, header actions, and CSV export UI. | **Security & privacy review:** RBAC route isolation, student self-only data checks, admin self-deactivation guard, occupied-room protection, and CSV formula-injection neutralization. |
-| **Neeraj Sharma** | 20243178 | Authored the SRS, system documentation, usage guide, demonstration walkthrough (`docs/`), and README CI/feature docs; assisted in backend/frontend refinements including student roommate view, pending-leave cancellation, and filter UI controls. | **Usability & accessibility review:** form field validation (`step`, required indicators), human-readable table labels instead of raw IDs, status badges, and clear error/confirmation messaging. |
-| **Nandgaonkar Sumedh Sandeep** | 20243173 | Built and maintained the Jest + Supertest automated test suite (69 unit/integration tests across `backend/tests/` including health/routing/validation checks), 88-check live HTTP smoke verification (`scripts/live-smoke.mjs`), and formal test cases/evidence. | **Compatibility & recovery verification:** Windows demo launcher (`scripts/demo.mjs`), GitHub Actions PostgreSQL CI verification, clean install verification, transaction rollback testing on conflicts, and idempotent schema/seed checks. |
+| Prateek Singh | 20243213 | Initial application, integration and submission packaging | a2b6552, 11ef64f, c3180fc |
+| Pranjal Gupta | 20243211 | API/UI fixes, feedback insights, additional features, tests, CI configuration, documentation/report sync | 6a3e812, 2021b72, 51f9cfe, 59d53e3, b40737a, ebf3421 |
+| Neeraj Singh | 20243179 | Added security/privacy review plan; results remain Pending | 341db09 (merged by 702ce5e) |
+| Neeraj Sharma | 20243178 | Added usability/accessibility review plan; results remain Pending | 3a32a79 |
+| Nandgaonkar Sumedh Sandeep | 20243173 | Added compatibility/recovery review plan; results remain Pending | c1252ab |
+
+Contribution records above describe attributable commits. The three review documents are still plans with Pending results. See [contribution evidence](docs/Team_Contribution_Evidence.md) and [review plans](docs/team-review/README.md).
 
 ## Screenshots
 
@@ -191,7 +193,6 @@ scripts/       Local demo launcher and live HTTP verification
 docs/          Usage, demonstration and change documentation
 ```
 
-[Download the final submission ZIP](D_Group04_Hostel_Management_System_EndSem.zip). It contains `01_Final_Report/`, `02_Source_Code/` and `03_Testing/`, including the final SRS/design appendices, test cases, traceability and actual execution evidence. Both the ZIP and the expanded `D_Group04_Hostel_Management_System_EndSem/` folder are included in this repository.
 
 Historical course instructions and the original SRS are retained in `docs/reference/` as baseline material. Final requirements and scope clarifications are in the submission report.
 
@@ -221,3 +222,9 @@ OpenAI Codex assisted with implementation, UI styling, synthetic fixtures, tests
 ## Evaluation folder structure
 
 The end-semester instructions specify three top-level folders: `01_Final_Report/`, `02_Source_Code/` and `03_Testing/`. The final SRS, use cases and design diagrams belong in the report appendices. The seven-folder layout belongs to the mid-semester submission and is not required again. The end-semester PDF mentions five deliverables but explicitly defines only these three locations.
+
+## Latest integration verification
+
+2 December 2026: 69 Jest tests in five suites, 88 live HTTP checks, backend/frontend lint and frontend production build passed. The review plans are not completed user/security/compatibility studies. Uploaded screenshots do not establish interactive or cross-browser acceptance. GitHub Actions configuration is present; its remote execution status was not checked in this integration pass.
+
+Submission report: `../01_Final_Report/Final_Project_Report.pdf`; detailed tests and traceability: `../03_Testing/`.

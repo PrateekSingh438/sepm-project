@@ -1,4 +1,9 @@
-﻿b40737a | 2026-11-28 | pranjal_29092005 | Update Final_Project_Report.pdf with latest features, CI/CD, screenshots, and contributions
+c1252ab | 2026-12-02 | sumedhsk9360 | Add files via upload
+3a32a79 | 2026-12-02 | TechRaven18 | Create Usability_Accessibility_Review.md
+702ce5e | 2026-11-30 | neeraj678singh | Merge pull request #1 from PrateekSingh438/NJ_Branch
+341db09 | 2026-11-30 | neeraj678singh | successfully integrated Security and Privacy review md file.
+ebf3421 | 2026-11-28 | pranjal_29092005 | Sync submission folder and rebuild D_Group04_Hostel_Management_System_EndSem.zip
+b40737a | 2026-11-28 | pranjal_29092005 | Update Final_Project_Report.pdf with latest features, CI/CD, screenshots, and contributions
 02eb160 | 2026-11-28 | pranjal_29092005 | Add CI badge, Mermaid architecture/workflow diagrams, and screenshots to README
 15c1517 | 2026-11-28 | pranjal_29092005 | Expand Prateek Singh's backend engineering details in README contribution table
 d40750a | 2026-11-28 | pranjal_29092005 | Update contribution table with diagrams, workflow design, and CI/CD ownership

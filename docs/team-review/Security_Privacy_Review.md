@@ -27,3 +27,7 @@ Use only the local synthetic demo accounts. Do not test third-party systems or i
 Reviewer/date: Pending.
 
 Record the scope accurately: this checklist is not a penetration test or a security certification.
+
+## Recorded integration evidence
+
+Automated integration evidence on 2 December 2026: AUTH01-03, PRIV01-02, LEAVE02, PAY02 and VACATE01 passed in the 69-test suite. These verify token/role/ownership, invalid-input and allocation-audit behavior. Manual checklist results and reviewer sign-off remain Pending; the integration run is not attributed to this document author.

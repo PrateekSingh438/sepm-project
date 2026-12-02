@@ -1,30 +1,35 @@
-[
-  {
-    "file": "01_Final_Report/Final_Project_Report.pdf",
-    "pages": 23,
-    "textBoundaryIssues": [],
-    "renderedPages": 23,
-    "visualInspection": "Rendered and reviewed; no clipping/overlap found"
-  },
-  {
-    "file": "03_Testing/Defect_Log.pdf",
-    "pages": 2,
-    "textBoundaryIssues": [],
-    "renderedPages": 2,
-    "visualInspection": "Rendered and reviewed; no clipping/overlap found"
-  },
-  {
-    "file": "03_Testing/Requirements_Traceability.pdf",
-    "pages": 13,
-    "textBoundaryIssues": [],
-    "renderedPages": 13,
-    "visualInspection": "Rendered and reviewed; no clipping/overlap found"
-  },
-  {
-    "file": "03_Testing/Test_Cases.pdf",
-    "pages": 36,
-    "textBoundaryIssues": [],
-    "renderedPages": 36,
-    "visualInspection": "Rendered and reviewed; no clipping/overlap found"
-  }
-]
+{
+  "date": "2026-12-02",
+  "documents": [
+    {
+      "file": "01_Final_Report/Final_Project_Report.pdf",
+      "pages": 19,
+      "boundaryIssues": [],
+      "renderedPages": 19
+    },
+    {
+      "file": "02_Source_Code/docs/reference/SEPM_End_Semester_Project_Evaluation.pdf",
+      "pages": 3,
+      "boundaryIssues": [],
+      "renderedPages": 3
+    },
+    {
+      "file": "03_Testing/Defect_Log.pdf",
+      "pages": 2,
+      "boundaryIssues": [],
+      "renderedPages": 2
+    },
+    {
+      "file": "03_Testing/Requirements_Traceability.pdf",
+      "pages": 12,
+      "boundaryIssues": [],
+      "renderedPages": 12
+    },
+    {
+      "file": "03_Testing/Test_Cases.pdf",
+      "pages": 37,
+      "boundaryIssues": [],
+      "renderedPages": 37
+    }
+  ]
+}

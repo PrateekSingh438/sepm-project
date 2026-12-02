@@ -2,14 +2,15 @@
 > hostel-management-backend@1.0.0 test
 > jest --runInBand --json --outputFile=D:/sepm/tmp/evidence/jest-results.json
 
-PASS tests/integration/finalSystem.test.js
+PASS tests/integration/finalSystem.test.js (5.058 s)
+PASS tests/integration/healthAndErrors.test.js
 PASS tests/integration/workflows.test.js
 PASS tests/integration/auth.test.js
 PASS tests/unit/businessRules.test.js
 
-Test Suites: 4 passed, 4 total
-Tests:       57 passed, 57 total
+Test Suites: 5 passed, 5 total
+Tests:       69 passed, 69 total
 Snapshots:   0 total
-Time:        4.879 s, estimated 6 s
+Time:        7.088 s
 Ran all test suites.
 Test results written to: ..\tmp\evidence\jest-results.json

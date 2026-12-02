@@ -1,10 +1,10 @@
 {
-  "executedAt": "2026-11-28T18:09:23.054Z",
+  "executedAt": "2026-12-02T12:52:35.118Z",
   "scope": "Live local HTTP and role-configured endpoints; no browser interactions",
   "total": 88,
   "passed": 88,
   "failed": 0,
-  "maxApiMs": 996.25,
+  "maxApiMs": 244.01,
   "checks": [
     {
       "id": "HTTP001",
@@ -13,7 +13,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 36.29,
+      "durationMs": 42.6,
       "records": null
     },
     {
@@ -23,7 +23,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 39.4,
+      "durationMs": 87.16,
       "records": null
     },
     {
@@ -33,7 +33,7 @@
       "expected": 401,
       "status": 401,
       "passed": true,
-      "durationMs": 2.65,
+      "durationMs": 4.23,
       "records": null
     },
     {
@@ -43,7 +43,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 5.68,
+      "durationMs": 6.29,
       "records": null
     },
     {
@@ -53,7 +53,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 52.26,
+      "durationMs": 244.01,
       "records": 4
     },
     {
@@ -63,7 +63,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 10.88,
+      "durationMs": 12.63,
       "records": 12
     },
     {
@@ -73,7 +73,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 9.75,
+      "durationMs": 10.02,
       "records": 6
     },
     {
@@ -83,7 +83,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 11.16,
+      "durationMs": 10.18,
       "records": 2
     },
     {
@@ -93,7 +93,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 12.15,
+      "durationMs": 10.47,
       "records": 10
     },
     {
@@ -103,7 +103,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 14.95,
+      "durationMs": 16.88,
       "records": 4
     },
     {
@@ -113,7 +113,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 13.28,
+      "durationMs": 16.95,
       "records": 1
     },
     {
@@ -123,7 +123,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 13.1,
+      "durationMs": 10.86,
       "records": 3
     },
     {
@@ -133,8 +133,8 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 14.55,
-      "records": 9
+      "durationMs": 18.35,
+      "records": 11
     },
     {
       "id": "HTTP014",
@@ -143,7 +143,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 10.31,
+      "durationMs": 10.74,
       "records": 3
     },
     {
@@ -153,7 +153,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 10.13,
+      "durationMs": 13.93,
       "records": 3
     },
     {
@@ -163,7 +163,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 10.82,
+      "durationMs": 9.2,
       "records": 3
     },
     {
@@ -173,7 +173,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 9.19,
+      "durationMs": 9.21,
       "records": 2
     },
     {
@@ -183,8 +183,8 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 15.23,
-      "records": 24
+      "durationMs": 16.43,
+      "records": 36
     },
     {
       "id": "HTTP019",
@@ -193,7 +193,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 7.57,
+      "durationMs": 7.56,
       "records": 6
     },
     {
@@ -203,7 +203,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 6.85,
+      "durationMs": 8.44,
       "records": 2
     },
     {
@@ -213,8 +213,8 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 14.08,
-      "records": 2
+      "durationMs": 12.73,
+      "records": 4
     },
     {
       "id": "HTTP022",
@@ -223,7 +223,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 2.95,
+      "durationMs": 4.93,
       "records": 5
     },
     {
@@ -233,7 +233,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 5.01,
+      "durationMs": 4.42,
       "records": 2
     },
     {
@@ -243,7 +243,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 4.89,
+      "durationMs": 4.83,
       "records": 6
     },
     {
@@ -253,7 +253,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 6.2,
+      "durationMs": 5.59,
       "records": 8
     },
     {
@@ -263,7 +263,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.9,
+      "durationMs": 3.64,
       "records": 5
     },
     {
@@ -273,7 +273,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 4.27,
+      "durationMs": 4.14,
       "records": null
     },
     {
@@ -283,7 +283,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 10.68,
+      "durationMs": 10.15,
       "records": 4
     },
     {
@@ -293,7 +293,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 7.85,
+      "durationMs": 7.76,
       "records": 2
     },
     {
@@ -303,7 +303,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 4.73,
+      "durationMs": 4.3,
       "records": 10
     },
     {
@@ -313,7 +313,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 12.85,
+      "durationMs": 12.12,
       "records": 4
     },
     {
@@ -323,7 +323,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 12.53,
+      "durationMs": 9.87,
       "records": 1
     },
     {
@@ -333,7 +333,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 13.31,
+      "durationMs": 11.11,
       "records": 3
     },
     {
@@ -343,7 +343,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 12,
+      "durationMs": 9.76,
       "records": 3
     },
     {
@@ -353,7 +353,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 9.57,
+      "durationMs": 9.69,
       "records": 3
     },
     {
@@ -363,7 +363,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 9.02,
+      "durationMs": 7.32,
       "records": 2
     },
     {
@@ -373,8 +373,8 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 12.14,
-      "records": 24
+      "durationMs": 11.92,
+      "records": 36
     },
     {
       "id": "HTTP038",
@@ -383,7 +383,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 12.04,
+      "durationMs": 12.79,
       "records": 6
     },
     {
@@ -393,7 +393,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 8.1,
+      "durationMs": 7.9,
       "records": 2
     },
     {
@@ -403,7 +403,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.09,
+      "durationMs": 4.34,
       "records": 5
     },
     {
@@ -413,7 +413,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.03,
+      "durationMs": 3.89,
       "records": 2
     },
     {
@@ -423,7 +423,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.4,
+      "durationMs": 4.35,
       "records": 6
     },
     {
@@ -433,7 +433,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.72,
+      "durationMs": 4.75,
       "records": 8
     },
     {
@@ -443,7 +443,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 4.93,
+      "durationMs": 3.48,
       "records": 5
     },
     {
@@ -453,7 +453,7 @@
       "expected": 403,
       "status": 403,
       "passed": true,
-      "durationMs": 1.93,
+      "durationMs": 3.2,
       "records": null
     },
     {
@@ -463,7 +463,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.34,
+      "durationMs": 3.02,
       "records": null
     },
     {
@@ -473,7 +473,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 9.6,
+      "durationMs": 12.4,
       "records": 4
     },
     {
@@ -483,7 +483,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 10.28,
+      "durationMs": 9.86,
       "records": null
     },
     {
@@ -493,7 +493,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 11.86,
+      "durationMs": 12.67,
       "records": null
     },
     {
@@ -503,7 +503,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 10.61,
+      "durationMs": 12.23,
       "records": 1
     },
     {
@@ -513,7 +513,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 9.39,
+      "durationMs": 10.42,
       "records": 20
     },
     {
@@ -523,7 +523,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 13.72,
+      "durationMs": 14.79,
       "records": 1
     },
     {
@@ -533,8 +533,8 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 13.23,
-      "records": 1
+      "durationMs": 12.72,
+      "records": 2
     },
     {
       "id": "HTTP054",
@@ -543,7 +543,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 13.04,
+      "durationMs": 15.81,
       "records": 1
     },
     {
@@ -553,7 +553,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 8.99,
+      "durationMs": 8.61,
       "records": 1
     },
     {
@@ -563,7 +563,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 12.67,
+      "durationMs": 12.9,
       "records": 1
     },
     {
@@ -573,8 +573,8 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 7.4,
-      "records": 2
+      "durationMs": 9.24,
+      "records": 3
     },
     {
       "id": "HTTP058",
@@ -583,7 +583,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 6.8,
+      "durationMs": 9.59,
       "records": 3
     },
     {
@@ -593,7 +593,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.93,
+      "durationMs": 5.42,
       "records": 8
     },
     {
@@ -603,7 +603,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 5.77,
+      "durationMs": 6.37,
       "records": 3
     },
     {
@@ -613,7 +613,7 @@
       "expected": 403,
       "status": 403,
       "passed": true,
-      "durationMs": 2.37,
+      "durationMs": 2.82,
       "records": null
     },
     {
@@ -623,7 +623,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.1,
+      "durationMs": 3.91,
       "records": null
     },
     {
@@ -633,7 +633,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 7.59,
+      "durationMs": 8.99,
       "records": 4
     },
     {
@@ -643,7 +643,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 6.6,
+      "durationMs": 6.57,
       "records": 20
     },
     {
@@ -653,7 +653,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 5.44,
+      "durationMs": 9.34,
       "records": 3
     },
     {
@@ -663,7 +663,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 9.57,
+      "durationMs": 11.26,
       "records": 4
     },
     {
@@ -673,7 +673,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 8.64,
+      "durationMs": 8.24,
       "records": 20
     },
     {
@@ -683,8 +683,8 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 7.14,
-      "records": 2
+      "durationMs": 9.66,
+      "records": 4
     },
     {
       "id": "HTTP069",
@@ -693,7 +693,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 7.9,
+      "durationMs": 11.69,
       "records": 1
     },
     {
@@ -703,7 +703,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 996.25,
+      "durationMs": 11.92,
       "records": 1
     },
     {
@@ -713,7 +713,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 4.93,
+      "durationMs": 8.75,
       "records": 3
     },
     {
@@ -723,7 +723,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 2.4,
+      "durationMs": 3.89,
       "records": 6
     },
     {
@@ -733,7 +733,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 6.07,
+      "durationMs": 7,
       "records": 3
     },
     {
@@ -743,7 +743,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 4.83,
+      "durationMs": 6.17,
       "records": 20
     },
     {
@@ -753,7 +753,7 @@
       "expected": 403,
       "status": 403,
       "passed": true,
-      "durationMs": 2,
+      "durationMs": 2.53,
       "records": null
     },
     {
@@ -763,7 +763,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 3.85,
+      "durationMs": 4.71,
       "records": null
     },
     {
@@ -773,7 +773,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 8.54,
+      "durationMs": 9.28,
       "records": 2
     },
     {
@@ -783,7 +783,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 6.08,
+      "durationMs": 8.29,
       "records": 2
     },
     {
@@ -793,8 +793,8 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 5.57,
-      "records": 1
+      "durationMs": 7.06,
+      "records": 0
     },
     {
       "id": "HTTP080",
@@ -803,7 +803,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 4.62,
+      "durationMs": 6.67,
       "records": 3
     },
     {
@@ -813,7 +813,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 2.9,
+      "durationMs": 3.6,
       "records": 6
     },
     {
@@ -823,7 +823,7 @@
       "expected": 403,
       "status": 403,
       "passed": true,
-      "durationMs": 2.17,
+      "durationMs": 2.79,
       "records": null
     },
     {
@@ -833,7 +833,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 2.76,
+      "durationMs": 3.57,
       "records": null
     },
     {
@@ -843,7 +843,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 7.69,
+      "durationMs": 7.07,
       "records": 2
     },
     {
@@ -853,7 +853,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 13.34,
+      "durationMs": 17.99,
       "records": 2
     },
     {
@@ -863,7 +863,7 @@
       "expected": 200,
       "status": 200,
       "passed": true,
-      "durationMs": 7.43,
+      "durationMs": 9.23,
       "records": 3
     },
     {
@@ -873,7 +873,7 @@
       "expected": 403,
       "status": 403,
       "passed": true,
-      "durationMs": 1.92,
+      "durationMs": 3.78,
       "records": null
     },
     {

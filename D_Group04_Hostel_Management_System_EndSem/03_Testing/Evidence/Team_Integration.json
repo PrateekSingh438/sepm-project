@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-02",
+  "pulledHead": "c1252ab",
+  "rosterCommitEvidence": [
+    [
+      "Prateek Singh",
+      "20243213",
+      "a2b6552, 11ef64f, c3180fc",
+      "Initial application, integration and submission packaging"
+    ],
+    [
+      "Pranjal Gupta",
+      "20243211",
+      "6a3e812, 2021b72, 51f9cfe, 59d53e3, b40737a, ebf3421",
+      "API/UI fixes, feedback insights, additional features, tests, CI configuration, documentation/report sync"
+    ],
+    [
+      "Neeraj Singh",
+      "20243179",
+      "341db09 (merged by 702ce5e)",
+      "Added security/privacy review plan; results remain Pending"
+    ],
+    [
+      "Neeraj Sharma",
+      "20243178",
+      "3a32a79",
+      "Added usability/accessibility review plan; results remain Pending"
+    ],
+    [
+      "Nandgaonkar Sumedh Sandeep",
+      "20243173",
+      "c1252ab",
+      "Added compatibility/recovery review plan; results remain Pending"
+    ]
+  ],
+  "checks": {
+    "jest": "69/69 passed",
+    "smoke": "88/88 passed",
+    "backendLint": "passed",
+    "frontendLint": "passed",
+    "frontendBuild": "passed"
+  },
+  "initialEnvironmentFailure": "Database stopped; restarted isolated database and reran successfully",
+  "remoteCI": "configuration inspected; remote run status not checked",
+  "manualReviewResults": "not provided; templates remain Pending"
+}

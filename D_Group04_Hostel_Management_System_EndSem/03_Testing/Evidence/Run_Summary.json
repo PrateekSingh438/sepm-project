@@ -1,12 +1,12 @@
 {
-  "preparedDate": "2026-11-28",
-  "jestPassed": 57,
-  "jestTotal": 57,
-  "httpPassed": 85,
-  "httpTotal": 85,
-  "maxApiMs": 229.15,
-  "browser": "NOT EXECUTED",
+  "preparedDate": "2026-12-02",
+  "jestPassed": 69,
+  "jestTotal": 69,
+  "httpPassed": 88,
+  "httpTotal": 88,
+  "maxApiMs": 244.01,
+  "browser": "No new interactive browser execution; teammate screenshots provided",
   "userEvaluation": "NOT EXECUTED",
   "finalLiveDemo": "NOT PERFORMED",
-  "qualityChecks": 6
+  "reviewPlans": "Pending manual results"
 }

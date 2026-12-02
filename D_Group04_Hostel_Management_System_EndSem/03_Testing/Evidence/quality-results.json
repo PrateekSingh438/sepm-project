@@ -4,7 +4,7 @@
     "command": "npm.cmd test -- --json --outputFile=D:/sepm/tmp/evidence/jest-results.json",
     "cwd": "backend",
     "exitCode": 0,
-    "seconds": 6.68,
+    "seconds": 9.86,
     "evidence": "backend-tests.log"
   },
   {
@@ -12,7 +12,7 @@
     "command": "npm.cmd run lint",
     "cwd": "backend",
     "exitCode": 0,
-    "seconds": 1.73,
+    "seconds": 2.46,
     "evidence": "backend-lint.log"
   },
   {
@@ -20,7 +20,7 @@
     "command": "npx.cmd prettier --check src tests scripts",
     "cwd": "backend",
     "exitCode": 0,
-    "seconds": 2.45,
+    "seconds": 2.47,
     "evidence": "backend-format.log"
   },
   {
@@ -28,7 +28,7 @@
     "command": "npm.cmd run lint",
     "cwd": "frontend",
     "exitCode": 0,
-    "seconds": 1.96,
+    "seconds": 3.81,
     "evidence": "frontend-lint.log"
   },
   {
@@ -36,7 +36,7 @@
     "command": "npx.cmd prettier --check src",
     "cwd": "frontend",
     "exitCode": 0,
-    "seconds": 2.27,
+    "seconds": 2.36,
     "evidence": "frontend-format.log"
   },
   {
@@ -44,7 +44,7 @@
     "command": "npm.cmd run build",
     "cwd": "frontend",
     "exitCode": 0,
-    "seconds": 1.48,
+    "seconds": 2.09,
     "evidence": "frontend-build.log"
   }
 ]

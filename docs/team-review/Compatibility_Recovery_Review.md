@@ -1,4 +1,4 @@
-﻿# Compatibility and recovery verification
+# Compatibility and recovery verification
 
 Status: Planned. No cross-browser, cross-OS or availability target is claimed.
 
@@ -29,3 +29,7 @@ Use an isolated synthetic development database. Do not interrupt shared services
 A brief local demonstration cannot establish 99% uptime. Record the actual monitoring interval, outage duration and calculation only if a deployment is monitored. Otherwise leave this target unverified.
 
 Reviewer/date/environment: Pending.
+
+## Recorded integration evidence
+
+On 2 December 2026 the current 69-test suite passed on the local Windows/PostgreSQL environment, including transaction/rejection behavior and simulated readiness recovery. This does not establish cross-browser compatibility, a real database-restart scenario, 99% uptime or a completed manual review. The original checklist remains Pending.
